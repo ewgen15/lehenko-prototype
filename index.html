@@ -157,6 +157,19 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
 .sheet .btns{width:100%;margin-top:auto}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:30px}
 .empty .fox{width:200px}
+/* реальний режим і підключення */
+.job .t,.ask .t,.deck h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.job .meta,.ask .meta,.row small,.deck p{overflow-wrap:anywhere}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.hint{display:block;width:100%;text-align:left;min-height:44px;padding:10px 4px;margin-top:8px;font-size:14px;font-weight:700;color:var(--ink2);overflow-wrap:anywhere}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-family:var(--font-h);font-weight:700;font-size:13px;color:var(--ink2);margin-bottom:6px}
+.field input{display:block;width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;outline:none}
+.field input:focus{border-color:var(--action)}
+.msg{margin-top:14px;padding:12px 14px;border-radius:16px;background:#fff4ea;border:1px solid #f3d3bb;font-size:15px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.msg[hidden]{display:none}
+.btn:disabled{opacity:.6}
+.status{border:1.5px dashed var(--line);border-radius:18px;padding:14px;color:var(--ink2);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -179,16 +192,19 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
     <div class="chips" id="chips">
       <button class="chip">Менше 10 хв</button><button class="chip on">15 хв і телефон</button><button class="chip">Мало енергії</button><button class="chip">Готовий зануритись</button>
     </div>
-    <div class="lane"><h3>Потребує мене</h3>
+    <div class="lane" id="lane-demo"><h3>Потребує мене</h3>
       <button class="row" data-go="card"><span class="dot"></span><span>Підтвердити 2 пропозиції агента<small>Легенько: бекенд</small></span><span class="pill warm">2</span></button>
       <button class="row"><span class="dot"></span><span>Відповісти на питання про домен<small>Легенько</small></span></button>
     </div>
+    <button class="hint" id="demo-hint" data-go="connect">Демо. Підключити справжні дані</button>
   </section>
 
   <!-- ПРОЄКТИ -->
   <section class="scr" id="projects">
-    <h1>Проєкти</h1><p class="human" style="margin:4px 0 14px">Три у фокусі, решта почекає.</p>
-    <div class="kicker" style="margin:2px 0 8px">У ФОКУСІ 3 / 3</div>
+    <h1>Проєкти</h1><p class="human" id="pr-human" style="margin:4px 0 14px">Три у фокусі, решта почекає.</p>
+    <div class="kicker" id="pr-kicker" style="margin:2px 0 8px">У ФОКУСІ 3 / 3</div>
+    <div id="deck-live" style="display:none"></div>
+    <div id="deck-demo">
     <button class="deck" data-go="card"><div class="kicker">Легенько</div><h3>Написати адаптери REST і MCP</h3><p>Далі: підняти базу й прогнати тести</p></button>
     <button class="deck"><div class="kicker">Whisper</div><h3>Картки дня з голосового плану</h3><p>Далі: вибрати формат картки</p></button>
     <button class="deck"><div class="kicker">Колекція кіно</div><h3>Тематичні обкладинки</h3><p>Далі: 3 пробні жанри</p></button>
@@ -196,6 +212,7 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
     <button class="row"><span class="cover" style="background:linear-gradient(135deg,#f8ca4e,#e05f14)"></span><span>Простір ідей<small>Ідея</small></span><span class="pill rest">пауза</span></button>
     <button class="row"><span class="cover" style="background:linear-gradient(135deg,#aab3ee,#284bdf)"></span><span>Сайт-візитка<small>Крок завеликий</small></span><span class="pill warm">блок</span></button>
     <button class="row"><span class="cover" style="background:linear-gradient(135deg,#d6e8c9,#6aa84f)"></span><span>Огляд тижня<small>Планування</small></span></button>
+    </div>
   </section>
 
   <!-- КАРТКА ПРОЄКТУ -->
@@ -224,6 +241,19 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
       <div class="row"><span class="cover" style="background:linear-gradient(135deg,#d6e8c9,#6aa84f)"></span><span>Колекція рецептів<small>Минулого тижня</small></span></div>
     </div>
     <div class="empty" id="inbox-empty" style="display:none"><div class="fox" data-state="sleep"></div><h1 style="font-size:22px;margin-top:12px">Тихо</h1><p class="human">Нових ідей нема. Можна просто відпочити.</p></div>
+  </section>
+
+  <!-- ПІДКЛЮЧЕННЯ -->
+  <section class="scr" id="connect">
+    <button class="back" data-go="focus">← Фокус</button>
+    <h1 style="margin-top:8px">Підключення</h1>
+    <p class="human" style="margin:6px 0 10px">Адреса сервера і токен. Збережуся тільки в цьому браузері.</p>
+    <form id="cx-form" novalidate autocomplete="off">
+      <label class="field"><span>Адреса сервера</span><input id="cx-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="https://homeserver.tail54ecf6.ts.net:8443"></label>
+      <label class="field"><span>Токен</span><input id="cx-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <p class="msg" id="cx-err" role="status" hidden></p>
+      <div class="btns" style="margin-top:20px"><button class="btn main" id="cx-save" type="submit">Зберегти</button><button class="btn soft" id="cx-demo" type="button">Лишитися в демо</button></div>
+    </form>
   </section>
 
   <!-- НАВІГАЦІЯ -->
@@ -286,6 +316,375 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
 <svg class="prop pencil" viewBox="0 0 60 150" aria-hidden="true"><g stroke="#222141" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 18 L48 18 L48 118 L30 142 L12 118Z" fill="#E87224"/><path d="M12 18 Q30 0 48 18Z" fill="#FEF7E9"/><path d="M12 118 L30 142 L48 118Z" fill="#FEF7E9"/><path d="M24 128 L30 142 L36 128Z" fill="#222141"/></g></svg>
 </template>
 
+<script>/*
+ * app-api.js: шар даних для макета Легенько.
+ * Без DOM і без залежностей. Працює в браузері (window.Lehenko) і в Node (module.exports).
+ *
+ * Публічний API:
+ *   getConfig()            -> {url, token} | null
+ *   saveConfig(url, token) -> true | false (false, якщо url/token порожні або url не http(s))
+ *   clearConfig()          -> void
+ *   fetchOverview()        -> Promise<normalized | {error}>, НІКОЛИ не кидає
+ *   isDemo()               -> boolean
+ *   normalize(overview)    -> нормалізований overview (не мутує вхід)
+ *   subscribe(cb, intervalMs = 15000) -> unsubscribe()
+ *
+ * Тестові хуки (не для продакшена): _setFetch(fn|null), _setTimeout(ms|null),
+ *   _setStorage(obj|null), _setLocation(obj|null).
+ *
+ * Токен ніколи не логується і не потрапляє в повідомлення помилок.
+ */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'lehenko.config.v1';
+  var DEFAULT_TIMEOUT_MS = 8000;
+  var DEFAULT_INTERVAL_MS = 15000;
+
+  var fetchOverride = null;
+  var storageOverride = null;
+  var locationOverride = null;
+  var timeoutMs = DEFAULT_TIMEOUT_MS;
+
+  // In-memory запас: використовується, коли localStorage недоступний
+  // або запис у нього не вдався (dirty = пам'ять має пріоритет над сховищем).
+  var mem = { dirty: false, cfg: null };
+
+  function getStorage() {
+    if (storageOverride) return storageOverride;
+    try {
+      return typeof localStorage !== 'undefined' && localStorage ? localStorage : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Повертає: string | null (ключ відсутній) | undefined (сховище недоступне).
+  function readStored() {
+    var s = getStorage();
+    if (!s) return undefined;
+    try {
+      return s.getItem(STORAGE_KEY);
+    } catch (e) {
+      return undefined;
+    }
+  }
+
+  function tryWrite(value) {
+    var s = getStorage();
+    if (!s) return false;
+    try {
+      s.setItem(STORAGE_KEY, value);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function tryRemove() {
+    var s = getStorage();
+    if (!s) return false;
+    try {
+      if (typeof s.removeItem === 'function') {
+        s.removeItem(STORAGE_KEY);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function parseConfig(raw) {
+    if (typeof raw !== 'string' || raw === '') return null;
+    try {
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object' && typeof o.url === 'string' && typeof o.token === 'string' &&
+          o.url !== '' && o.token !== '') {
+        return { url: o.url, token: o.token };
+      }
+    } catch (e) {
+      /* пошкоджені дані трактуємо як відсутність конфігу */
+    }
+    return null;
+  }
+
+  function getConfig() {
+    var cfg;
+    if (mem.dirty) {
+      cfg = mem.cfg;
+    } else {
+      var raw = readStored();
+      cfg = raw === undefined ? mem.cfg : parseConfig(raw);
+    }
+    return cfg ? { url: cfg.url, token: cfg.token } : null;
+  }
+
+  function saveConfig(url, token) {
+    var u = typeof url === 'string' ? url.trim().replace(/\/+$/, '') : '';
+    var t = typeof token === 'string' ? token.trim() : '';
+    if (!u || !t || !/^https?:\/\//i.test(u)) return false;
+    var cfg = { url: u, token: t };
+    mem.cfg = cfg;
+    mem.dirty = !tryWrite(JSON.stringify(cfg));
+    return true;
+  }
+
+  function clearConfig() {
+    mem.cfg = null;
+    var removed = tryRemove();
+    // Якщо видалити не вдалось, перезаписуємо порожнім значенням, щоб старий токен не лишився.
+    mem.dirty = !removed && !tryWrite('');
+  }
+
+  function isDemo() {
+    var cfg = getConfig();
+    if (!cfg || !cfg.token) return true;
+    try {
+      var loc = locationOverride || (typeof location !== 'undefined' ? location : null);
+      if (loc && typeof loc.search === 'string') {
+        var params = new URLSearchParams(loc.search);
+        if (params.has('demo')) return true;
+      }
+    } catch (e) {
+      /* без location вважаємо, що демо немає */
+    }
+    return false;
+  }
+
+  // ---- normalize ----
+
+  function isObj(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  // Обов'язкові рядки: відсутнє/null -> ''.
+  function str(v) {
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+    return '';
+  }
+
+  // Опційні поля: відсутнє/null -> null.
+  function strOrNull(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+    return null;
+  }
+
+  function list(v, mapItem) {
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+      if (isObj(v[i])) out.push(mapItem(v[i]));
+    }
+    return out;
+  }
+
+  function normalize(overview) {
+    var o = isObj(overview) ? overview : {};
+    return {
+      now: strOrNull(o.now),
+      doing: list(o.doing, function (x) {
+        return {
+          task_id: str(x.task_id),
+          title: str(x.title),
+          project_slug: str(x.project_slug),
+          project_title: str(x.project_title),
+          actor: str(x.actor),
+          started_at: strOrNull(x.started_at),
+          last_activity_at: strOrNull(x.last_activity_at),
+          stale: x.stale === true
+        };
+      }),
+      blocked: list(o.blocked, function (x) {
+        return {
+          task_id: str(x.task_id),
+          title: str(x.title),
+          project_slug: str(x.project_slug),
+          project_title: str(x.project_title),
+          actor: str(x.actor),
+          reason: str(x.reason),
+          blocker_kind: strOrNull(x.blocker_kind),
+          since: strOrNull(x.since)
+        };
+      }),
+      focus_projects: list(o.focus_projects, function (x) {
+        return {
+          slug: str(x.slug),
+          title: str(x.title),
+          stage: str(x.stage),
+          next_step: strOrNull(x.next_step),
+          why: strOrNull(x.why),
+          blocker: strOrNull(x.blocker)
+        };
+      }),
+      inbox: list(o.inbox, function (x) {
+        return {
+          task_id: str(x.task_id),
+          title: str(x.title),
+          project_slug: str(x.project_slug),
+          actor: str(x.actor),
+          created_at: strOrNull(x.created_at)
+        };
+      })
+    };
+  }
+
+  // ---- fetch ----
+
+  function getFetch() {
+    if (fetchOverride) return fetchOverride;
+    return typeof fetch === 'function' ? fetch : null;
+  }
+
+  function headerGet(res, name) {
+    try {
+      if (res && res.headers && typeof res.headers.get === 'function') {
+        return res.headers.get(name);
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    return null;
+  }
+
+  // Retry-After: секунди або HTTP-дата. Повертає число або null.
+  function parseRetryAfter(v) {
+    if (v === null || v === undefined) return null;
+    var s = String(v).trim();
+    if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
+    var ts = Date.parse(s);
+    if (!isNaN(ts)) return Math.max(0, Math.ceil((ts - Date.now()) / 1000));
+    return null;
+  }
+
+  async function handleResponse(res) {
+    if (!res) return { error: 'server' };
+    var status = res.status;
+    if (status === 401) return { error: 'unauthorized' };
+    if (status === 429) {
+      var out = { error: 'rate_limited' };
+      var ra = parseRetryAfter(headerGet(res, 'retry-after'));
+      if (ra !== null) out.retry_after = ra;
+      return out;
+    }
+    if (!(status >= 200 && status < 300)) return { error: 'server' };
+    var json;
+    try {
+      json = await res.json();
+    } catch (e) {
+      return { error: 'server' };
+    }
+    return normalize(json);
+  }
+
+  async function fetchOverview() {
+    try {
+      var cfg = getConfig();
+      var fetchFn = getFetch();
+      if (!cfg || !cfg.token || !cfg.url) return { error: 'no_config' };
+      if (!fetchFn) return { error: 'network' };
+
+      var url = cfg.url.replace(/\/+$/, '') + '/v1/overview';
+      var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = null;
+
+      var timeout = new Promise(function (resolve) {
+        timer = setTimeout(function () {
+          if (ctrl) {
+            try { ctrl.abort(); } catch (e) { /* ignore */ }
+          }
+          resolve({ error: 'network' });
+        }, timeoutMs);
+      });
+
+      var request = (async function () {
+        var res = await fetchFn(url, {
+          method: 'GET',
+          headers: {
+            Authorization: 'Bearer ' + cfg.token,
+            Accept: 'application/json'
+          },
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        return handleResponse(res);
+      })().catch(function () {
+        return { error: 'network' };
+      });
+
+      try {
+        return await Promise.race([request, timeout]);
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (e) {
+      return { error: 'network' };
+    }
+  }
+
+  // ---- subscribe ----
+
+  function subscribe(cb, intervalMs) {
+    var interval = typeof intervalMs === 'number' && intervalMs > 0 ? intervalMs : DEFAULT_INTERVAL_MS;
+    var stopped = false;
+    var inFlight = false;
+    var handle = null;
+
+    function tick() {
+      if (stopped || inFlight) return;
+      inFlight = true;
+      fetchOverview().then(function (result) {
+        inFlight = false;
+        if (stopped) return;
+        try {
+          cb(result);
+        } catch (e) {
+          if (typeof console !== 'undefined' && console.error) console.error(e);
+        }
+      }, function () {
+        inFlight = false;
+      });
+    }
+
+    tick();
+    handle = setInterval(tick, interval);
+
+    return function unsubscribe() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(handle);
+    };
+  }
+
+  var api = {
+    getConfig: getConfig,
+    saveConfig: saveConfig,
+    clearConfig: clearConfig,
+    fetchOverview: fetchOverview,
+    isDemo: isDemo,
+    normalize: normalize,
+    subscribe: subscribe,
+
+    _setFetch: function (fn) {
+      fetchOverride = typeof fn === 'function' ? fn : null;
+    },
+    _setTimeout: function (ms) {
+      timeoutMs = typeof ms === 'number' && ms > 0 ? ms : DEFAULT_TIMEOUT_MS;
+    },
+    _setStorage: function (s) {
+      storageOverride = s || null;
+    },
+    _setLocation: function (loc) {
+      locationOverride = loc || null;
+    }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.Lehenko = api;
+})();
+</script>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 // fox
@@ -329,7 +728,7 @@ const WORKSETS={
 };
 let workMode='doing',work=WORKSETS.doing();
 const ago=m=>m<1?'щойно':m<60?`${m} хв тому`:`${Math.floor(m/60)} год тому`;
-const isStale=j=>j.kind==='doing'&&j.beat>=STALE_MIN;
+const isStale=j=>j.kind==='doing'&&(j.live?j.stale===true:j.beat>=STALE_MIN);
 function workMood(){
   if(work.some(j=>j.kind==='blocked'))return['calm','Агент питає тебе. Відповідь трохи нижче.'];
   const d=work.filter(j=>j.kind==='doing');
@@ -343,6 +742,7 @@ function flash(state,text,ms=2800){
   clearTimeout(flash.t);flash.t=setTimeout(()=>{const f2=$('#hero-fox .fox');if(fstate==='step'&&f2){const[s,t]=workMood();f2.dataset.state=s;$('#hero-bubble').textContent=t}},ms);
 }
 function jobHTML(j,i){
+  if(j.live)return liveJobHTML(j);
   if(isStale(j))return `<div class="job stale"><div class="body"><div class="top"><span class="agent">${j.agent}</span><span class="live nap"><i></i>дрімає</span></div><div class="t">${j.t}</div><div class="meta">${j.p} · почав ${ago(j.started)}</div><div class="quiet">Мовчить уже ${Math.floor(j.beat/60)} год. Це нормально, сам озветься.</div></div><button class="more" data-more="${i}" aria-label="Виправити вручну">…</button></div>`;
   return `<div class="job"><div class="body"><div class="top"><span class="agent">${j.agent}</span><span class="live"><i></i>працює</span></div><div class="t">${j.t}</div><div class="meta">${j.p} · почав ${ago(j.started)} · озвався ${ago(j.beat)}</div></div><button class="more" data-more="${i}" aria-label="Виправити вручну">…</button></div>`;
 }
@@ -350,7 +750,7 @@ function workHTML(){
   const bl=work.map((j,i)=>[j,i]).filter(([j])=>j.kind==='blocked');
   const dn=work.map((j,i)=>[j,i]).filter(([j])=>j.kind==='doing');
   let h='';
-  bl.forEach(([j,i])=>{h+=`<div class="ask"><h3>Агент чекає на тебе</h3><div class="t">${j.t}</div><div class="meta">${j.agent} · ${j.p} · питає ${ago(j.since)}</div><div class="reason">${j.reason}</div><div class="opts">${j.choices.map((c,k)=>`<button class="opt${k===j.choices.length-1?' soft':''}" data-ans="${i}" data-c="${k}">${c}</button>`).join('')}</div></div>`});
+  bl.forEach(([j,i])=>{const meta=[j.agent,j.p,j.since!=null?'питає '+agoLive(j.since):''].filter(Boolean).join(' · ');const opts=j.choices.length?`<div class="opts">${j.choices.map((c,k)=>`<button class="opt${k===j.choices.length-1?' soft':''}" data-ans="${i}" data-c="${k}">${esc(c)}</button>`).join('')}</div>`:'';h+=`<div class="ask"><h3>Агент чекає на тебе</h3><div class="t">${esc(j.t)}</div><div class="meta">${esc(meta)}</div>${j.reason?`<div class="reason">${esc(j.reason)}</div>`:''}${opts}</div>`});
   h+=`<div class="work"><h3>Зараз у роботі${dn.length?' · '+dn.length:''}</h3>`;
   h+=dn.length?dn.map(([j,i])=>jobHTML(j,i)).join(''):`<div class="none">Зараз ніхто не працює. Коли агент почне, задача з’явиться тут сама.</div>`;
   return h+'</div>';
@@ -366,6 +766,7 @@ function closeMenu(){const m=$('#menu');if(m)m.remove()}
 document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('.more'))closeMenu()});
 
 function renderFocus(){
+  if(!LIVE.demo)return renderLive();
   closeMenu();
   const m=$('#f-main');
   const s=steps[si];
@@ -427,12 +828,142 @@ $('#rec-cancel').onclick=()=>$('#sheet').classList.remove('on');
 $('#rec-next').onclick=()=>{if(recStep<2){recStep++;drawRec()}else $('#sheet').classList.remove('on')};
 $('[data-rec]').onclick=openRec;
 
-renderFocus();
+// ---- реальний режим: дані з Lehenko API (app-api.js) ----
+// Демо-логіка вище не змінена; у реальному режимі renderFocus() віддає renderLive().
+const DEF_URL='https://homeserver.tail54ecf6.ts.net:8443';
+const LIVE={demo:true,unsub:null,data:null,err:null,focus:[],inbox:[],ref:Date.now(),recvAt:Date.now(),painted:{}};
+const INBOX_DEMO=$('#inbox-list').innerHTML;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const who=a=>a==='human'?'Ти':(a||'Агент');
+// серверний «зараз» + час, що минув від отримання відповіді (ярлики «хв тому» йдуть без мережі)
+function nowRef(){return LIVE.ref+(Date.now()-LIVE.recvAt)}
+function refMs(o){const t=Date.parse(o.now||'');return isNaN(t)?Date.now():t}
+function minsBetween(iso){if(!iso)return null;const t=Date.parse(iso);if(isNaN(t))return null;return Math.max(0,Math.floor((nowRef()-t)/60000))}
+function agoLive(m){if(m==null)return'';return m>=1440?`${Math.floor(m/1440)} дн тому`:ago(m)}
+function mapWork(o){
+  const doing=o.doing.map(x=>({kind:'doing',live:true,agent:who(x.actor),t:x.title||'Без назви',p:x.project_title,started:minsBetween(x.started_at),beat:minsBetween(x.last_activity_at),stale:x.stale===true}));
+  const blocked=o.blocked.map(x=>({kind:'blocked',live:true,agent:who(x.actor),t:x.title||'Без назви',p:x.project_title,reason:x.reason,since:minsBetween(x.since),choices:[]}));
+  return doing.concat(blocked);
+}
+function liveJobHTML(j){
+  const meta=[j.p,j.started!=null?'почав '+agoLive(j.started):'',j.beat!=null?'озвався '+agoLive(j.beat):''].filter(Boolean).join(' · ');
+  const top=`<span class="agent">${esc(j.agent)}</span>`;
+  if(isStale(j))return `<div class="job stale"><div class="body"><div class="top">${top}<span class="live nap"><i></i>дрімає</span></div><div class="t">${esc(j.t)}</div><div class="meta">${esc(meta)}</div><div class="quiet">Давно не озивався. Це нормально, сам озветься.</div></div></div>`;
+  return `<div class="job"><div class="body"><div class="top">${top}<span class="live"><i></i>працює</span></div><div class="t">${esc(j.t)}</div><div class="meta">${esc(meta)}</div></div></div>`;
+}
+// painted: не перемальовувати, якщо HTML не змінився (скрол і анімації лиса лишаються)
+function setHTML(el,key,html){if(LIVE.painted[key]!==html){LIVE.painted[key]=html;el.innerHTML=html}}
+function heroHTML(st,txt){return `<div class="hero" id="hero-fox">${foxHTML(st)}<div class="bubble" id="hero-bubble">${esc(txt)}</div></div>`}
+function statusHTML(){
+  const e=LIVE.err,has=!!LIVE.data;
+  if(e==='unauthorized'||e==='no_config'){
+    const t=e==='no_config'?'Підключення ще не налаштоване.':'Доступ не підтверджено. Можна ввести токен ще раз.';
+    return `<div class="status" role="status">${t}<button class="btn soft" data-go="connect" style="margin-top:10px;width:100%">Підключення</button></div>`;
+  }
+  if(e){
+    const t='Сервер зараз недоступний, покажу, як з’явиться зв’язок.';
+    return has?`<div class="quiet" role="status">${t}</div>`:`<div class="status" role="status">${t}</div>`;
+  }
+  return has?'':'<div class="quiet">Дивлюся, що там у роботі…</div>';
+}
+function liveStepHTML(){
+  if(!LIVE.data)return'';
+  const fp=LIVE.focus.find(p=>p.next_step);
+  if(!fp)return '<div class="card step" style="margin-top:20px"><div class="why">Поки без кроку. Коли з’явиться, покажу тут.</div></div>';
+  return `<div class="card step" style="margin-top:20px"><div class="proj"><span class="dot"></span>${esc(fp.title)}</div><h2>${esc(fp.next_step)}</h2>${fp.why?`<div class="why">${esc(fp.why)}</div>`:''}</div>`;
+}
+function renderLive(){
+  closeMenu();
+  const [st,txt]=workMood();
+  const say=work.some(j=>j.kind==='blocked')?'Агент питає тебе. Причина трохи нижче.':txt;
+  const body=LIVE.data?workHTML():'';
+  setHTML($('#f-main'),'focus',heroHTML(st,say)+statusHTML()+body+liveStepHTML()+'<button class="back" id="live-link" data-go="connect" style="margin-top:16px">Підключення</button>');
+}
+function deckHTML(p){
+  const sub=p.next_step?'Далі: '+esc(p.next_step):(p.blocker?esc(p.blocker):'Крок ще не визначено');
+  return `<div class="deck">${p.stage?`<div class="kicker">${esc(p.stage)}</div>`:''}<h3>${esc(p.title)}</h3><p>${sub}</p></div>`;
+}
+function inboxHTML(x){
+  const when=agoLive(minsBetween(x.created_at));
+  const meta=[x.actor?who(x.actor):'',when].filter(Boolean).join(' · ');
+  return `<div class="row"><span class="grow">${esc(x.title||'Без назви')}<small>${esc(meta)}</small></span></div>`;
+}
+function renderLiveLists(){
+  const demo=LIVE.demo;
+  $('#deck-demo').style.display=demo?'':'none';
+  $('#deck-live').style.display=demo?'none':'';
+  $('#pr-kicker').textContent=demo?'У ФОКУСІ 3 / 3':`У ФОКУСІ ${LIVE.focus.length} / 3`;
+  $('#pr-human').textContent=demo?'Три у фокусі, решта почекає.':'Що зараз у фокусі. Решта почекає.';
+  const list=$('#inbox-list'),empty=$('#inbox-empty'),none='<p class="human" style="margin:4px 0 8px">Даних поки немає.</p>';
+  if(demo){list.style.display='';empty.style.display='none';setHTML(list,'inbox',INBOX_DEMO);return}
+  const deckHtml=!LIVE.data?none:LIVE.focus.length?LIVE.focus.map(deckHTML).join(''):'<p class="human" style="margin:4px 0 8px">У фокусі поки нікого. Це теж нормально.</p>';
+  setHTML($('#deck-live'),'deck',deckHtml);
+  if(!LIVE.data){setHTML(list,'inbox',none);list.style.display='';empty.style.display='none'}
+  else if(LIVE.inbox.length){setHTML(list,'inbox',LIVE.inbox.map(inboxHTML).join(''));list.style.display='';empty.style.display='none'}
+  else {setHTML(list,'inbox','');list.style.display='none';empty.style.display='flex'}
+}
+function onOverview(r){
+  if(LIVE.demo||!r)return;
+  if(r.error){
+    LIVE.err=r.error;
+    if(r.error==='unauthorized'||r.error==='no_config'){LIVE.data=null;work=[];LIVE.focus=[];LIVE.inbox=[]}
+    // при мережевій помилці лишаємо останні успішні дані
+  }else{
+    LIVE.err=null;LIVE.data=r;LIVE.ref=refMs(r);LIVE.recvAt=Date.now();
+    work=mapWork(r);LIVE.focus=r.focus_projects;LIVE.inbox=r.inbox;
+  }
+  renderFocus();renderLiveLists();
+}
+function stopLive(){if(LIVE.unsub){LIVE.unsub();LIVE.unsub=null}}
+function startLive(first){
+  stopLive();
+  LIVE.err=null;LIVE.data=null;work=[];LIVE.focus=[];LIVE.inbox=[];
+  if(first)onOverview(first);
+  LIVE.unsub=Lehenko.subscribe(onOverview,15000);
+}
+function setMode(demo){
+  LIVE.demo=demo;LIVE.painted={};
+  $('#dev').style.display=demo?'':'none';
+  $('#chips').style.display=demo?'':'none';
+  $('#lane-demo').style.display=demo?'':'none';
+  $('#demo-hint').style.display=demo?'':'none';
+  if(demo)work=WORKSETS[workMode]();
+  renderLiveLists();
+  renderFocus();
+}
+// ---- екран «Підключення» ----
+const CX_ERR={unauthorized:'Не вдалося увійти. Перевір токен, нічого страшного.',rate_limited:'Забагато запитів зараз. Спробуй трохи пізніше.'};
+function cxMsg(t){const el=$('#cx-err');el.textContent=t||'';el.hidden=!t}
+function cxBusy(b){const s=$('#cx-save');s.disabled=b;s.textContent=b?'Перевіряю…':'Зберегти';$('#cx-demo').disabled=b}
+async function cxSubmit(e){
+  e.preventDefault();
+  const url=$('#cx-url').value.trim(),tok=$('#cx-token').value.trim();
+  if(!/^https?:\/\//i.test(url)){cxMsg('Адреса має починатися з https://. Перевір і спробуй ще раз.');return}
+  if(!tok){cxMsg('Встав токен, і спробуємо ще раз.');return}
+  if(!Lehenko.saveConfig(url,tok)){cxMsg('Не вдалося зберегти. Перевір адресу й токен.');return}
+  cxMsg('');cxBusy(true);
+  const r=await Lehenko.fetchOverview();
+  cxBusy(false);
+  if(r.error){
+    if(r.error==='unauthorized')Lehenko.clearConfig();
+    cxMsg(CX_ERR[r.error]||'Сервер поки не відповідає. Адресу збережено, спробуй ще раз трохи пізніше.');
+    return;
+  }
+  $('#cx-token').value='';
+  setMode(false);
+  startLive(r);
+  go('focus');
+}
+$('#cx-form').addEventListener('submit',cxSubmit);
+$('#cx-demo').onclick=()=>{stopLive();setMode(true);go('focus')};
+{const c=Lehenko.getConfig();$('#cx-url').value=c?c.url:DEF_URL}
+// ---- запуск: демо або реальні дані ----
+if(Lehenko.isDemo())setMode(true);else{setMode(false);startLive()}
 // deep links for review: ?work=none|doing|many|blocked|stale&fstate=empty|doing|done|return&go=projects|card|inbox&rec=0|1|2&inbox=empty
 const q=new URLSearchParams(location.search);
-if(q.get('work')&&WORKSETS[q.get('work')]){workMode=q.get('work');work=WORKSETS[workMode]();$$('.dev [data-work]').forEach(b=>b.classList.toggle('on',b.dataset.work===workMode));renderFocus()}
-if(q.get('fstate')){fstate=q.get('fstate');setDev();renderFocus()}
-if(q.get('inbox')==='empty'){$('#inbox-list').style.display='none';$('#inbox-empty').style.display='flex'}
+if(LIVE.demo&&q.get('work')&&WORKSETS[q.get('work')]){workMode=q.get('work');work=WORKSETS[workMode]();$$('.dev [data-work]').forEach(b=>b.classList.toggle('on',b.dataset.work===workMode));renderFocus()}
+if(LIVE.demo&&q.get('fstate')){fstate=q.get('fstate');setDev();renderFocus()}
+if(LIVE.demo&&q.get('inbox')==='empty'){$('#inbox-list').style.display='none';$('#inbox-empty').style.display='flex'}
 if(q.get('go'))go(q.get('go'));
 if(q.get('rec')!==null){openRec();recStep=+q.get('rec');drawRec()}
 </script>
