@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Легенько: прототип (концепція A «Паперовий ранок»)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Nunito:wght@500;600;700&family=Lora:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fcf5e8; --surface:#fffdf8; --ink:#19204d; --ink2:#5b5f85; --line:#e9dfc9;
+  --action:#284bdf; --warm:#c2410c; --decor:#e05f14; --note:#fbe9a6; --deep:#0f1b5e;
+  --r:24px; --s1:8px; --s2:12px; --s3:20px; --s4:28px;
+  --font-h:"Manrope","Nunito",system-ui,sans-serif; --font-b:"Nunito","Onest",system-ui,sans-serif; --font-i:"Lora",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#efe6d2;color:var(--ink);font-family:var(--font-b);font-size:16px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.dev{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:760px;padding:0 12px}
+.dev button{font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.dev button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dev .sep{width:100%;text-align:center;font-size:12px;color:var(--ink2)}
+
+.phone{position:relative;width:min(390px,100vw);height:min(820px,calc(100vh - 110px));min-height:640px;background:var(--bg);border-radius:38px;overflow:hidden;box-shadow:0 0 0 10px #19204d,0 24px 60px #19204d44;display:flex;flex-direction:column}
+@media (max-width:480px){body{padding:0;background:var(--bg)}.dev{display:none}.phone{width:100vw;height:100vh;border-radius:0;box-shadow:none}}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:54px 20px 120px}
+.scr.on{display:flex}
+.scr>*{flex-shrink:0}
+h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.15}
+.kicker{font-family:var(--font-h);font-weight:700;font-size:13px;color:var(--ink2);letter-spacing:.02em}
+.human{font-family:var(--font-i);font-style:italic;color:var(--ink2)}
+
+/* fox */
+.fox{position:relative;display:block}
+.fox svg{display:block;width:100%;height:auto;overflow:visible}
+.fox [data-p]{transform-box:view-box}
+.fox [data-p=head],.fox [data-p=face],.fox [data-p=left-ear],.fox [data-p=right-ear]{transform-origin:470px 560px}
+.fox [data-p=tail]{transform-origin:300px 800px;animation:sway 5s ease-in-out infinite}
+.fox [data-p=head],.fox [data-p=face],.fox [data-p=left-ear],.fox [data-p=right-ear]{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-7px)}}
+@keyframes sway{0%,100%{transform:rotate(0)}35%{transform:rotate(5deg)}70%{transform:rotate(-3deg)}}
+.fox[data-state=hello] [data-p=head],.fox[data-state=hello] [data-p=face],.fox[data-state=hello] [data-p=left-ear],.fox[data-state=hello] [data-p=right-ear]{animation:none;transform:rotate(-5deg) translateY(-4px)}
+.fox[data-state=hello] [data-p=right-ear]{animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{0%,70%,100%{transform:rotate(-5deg) translateY(-4px)}78%{transform:rotate(1deg) translateY(-8px)}86%{transform:rotate(-5deg) translateY(-4px)}}
+.fox[data-state=sleep] [data-p=head],.fox[data-state=sleep] [data-p=face],.fox[data-state=sleep] [data-p=left-ear],.fox[data-state=sleep] [data-p=right-ear]{animation:snooze 6s ease-in-out infinite;transform:rotate(6deg) translateY(10px)}
+@keyframes snooze{50%{transform:rotate(6deg) translateY(16px)}}
+.fox[data-state=sleep] [data-p=tail]{animation-duration:9s}
+.fox[data-state=listen] [data-p=left-ear],.fox[data-state=listen] [data-p=right-ear]{animation:perk 1.4s ease-in-out infinite}
+@keyframes perk{50%{transform:translateY(-14px)}}
+.fox .prop{position:absolute;pointer-events:none}
+.fox .prop.pencil{right:-6%;bottom:6%;width:30%;transform:rotate(-8deg);display:none}
+.fox[data-state=done] .prop.pencil,.fox[data-state=noted] .prop.pencil{display:block}
+.fox[data-state=done] [data-p=head],.fox[data-state=done] [data-p=face],.fox[data-state=done] [data-p=left-ear],.fox[data-state=done] [data-p=right-ear]{animation:none;transform:translateY(-8px)}
+.fox[data-state=done] [data-p=tail]{animation:none;transform:rotate(7deg)}
+.rings{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
+.fox[data-state=listen] .rings{display:flex}
+.rings i{position:absolute;width:60%;aspect-ratio:1;border:3px solid #e05f14;border-radius:50%;opacity:0;animation:ring 2.4s ease-out infinite}
+.rings i:nth-child(2){animation-delay:.8s}.rings i:nth-child(3){animation-delay:1.6s}
+@keyframes ring{0%{transform:scale(.7);opacity:.5}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fox *{animation:none!important}.rings i{animation:none;opacity:.25}}
+
+/* focus */
+.hero{display:flex;align-items:flex-end;gap:12px;margin:14px 0 6px}
+.hero .fox{width:128px;flex:none}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;margin-bottom:34px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3)}
+.step{margin-top:6px}
+.proj{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-h);font-weight:700;font-size:13px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--decor)}
+.step h2{font-family:var(--font-h);font-weight:800;font-size:25px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 10px}
+.why{font-family:var(--font-i);font-style:italic;color:var(--ink2);font-size:16px;line-height:1.4}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--s3)}
+.btn{min-height:48px;padding:0 18px;border-radius:999px;font-family:var(--font-h);font-weight:700;font-size:15px}
+.btn.main{background:var(--ink);color:#fff;flex:1 1 100%}
+.btn.soft{background:transparent;border:1.5px solid var(--ink);flex:1 1 40%}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:var(--s3) -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lane{margin-top:var(--s3)}
+.lane h3{font-family:var(--font-h);font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;font-size:15px;font-weight:600;width:100%;text-align:left}
+.row small{display:block;font-weight:500;color:var(--ink2);font-size:13px}
+.pill{margin-left:auto;font-family:var(--font-h);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e8ecff;color:#1f3ab0;white-space:nowrap}
+.pill.warm{background:#ffe9db;color:#a3360a}.pill.rest{background:#eee8d8;color:var(--ink2)}
+/* work block (AI-first) */
+.work{margin-top:var(--s3)}
+.work h3,.ask h3{font-family:var(--font-h);font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:.03em;text-transform:uppercase;margin-bottom:8px}
+.job{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 8px 12px 14px;margin-bottom:8px;display:flex;gap:6px;align-items:flex-start}
+.job .body{flex:1;min-width:0}
+.job .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.job .agent{font-family:var(--font-h);font-weight:800;font-size:13px;color:var(--ink)}
+.job .t{font-weight:700;font-size:16px;line-height:1.3;margin:4px 0 2px;overflow-wrap:anywhere}
+.job .meta{font-size:13px;color:var(--ink2);line-height:1.4}
+.live{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-h);font-size:12px;font-weight:700;color:#2f6b45;background:#e6f2e8;padding:3px 10px 3px 8px;border-radius:999px;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:#3f9a5f;animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{0%,100%{box-shadow:0 0 0 0 #3f9a5f55}50%{box-shadow:0 0 0 5px #3f9a5f00}}
+.live.nap{color:var(--ink2);background:#eee8d8}
+.live.nap i{background:transparent;border:2px solid #a49c82;animation:none}
+.job.stale{background:#fbf6ea}
+.job.stale .t{color:#44486e}
+.quiet{font-family:var(--font-i);font-style:italic;color:var(--ink2);font-size:14px;margin-top:4px;line-height:1.4}
+.work .none{border:1.5px dashed var(--line);border-radius:18px;padding:14px;color:var(--ink2);font-size:14px;line-height:1.4}
+.ask{margin-top:var(--s3);background:#fff4ea;border:1px solid #f3d3bb;border-radius:var(--r);padding:16px}
+.ask h3{color:#a3360a}
+.ask .t{font-family:var(--font-h);font-weight:800;font-size:19px;line-height:1.25;margin:2px 0 4px;overflow-wrap:anywhere}
+.ask .meta{font-size:13px;color:var(--ink2)}
+.ask .reason{font-family:var(--font-i);font-style:italic;font-size:16px;line-height:1.4;margin:10px 0 12px}
+.ask .opts{display:flex;flex-wrap:wrap;gap:8px}
+.ask .opt{min-height:48px;padding:0 16px;border-radius:999px;font-family:var(--font-h);font-weight:700;font-size:15px;background:var(--ink);color:#fff}
+.ask .opt.soft{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.more{width:44px;height:44px;border-radius:50%;flex:none;color:var(--ink2);font-weight:800;font-size:20px;line-height:1;letter-spacing:1px}
+.more:hover{background:var(--bg)}
+.menu{position:absolute;right:8px;top:48px;z-index:6;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 24px #19204d26;padding:6px;min-width:220px}
+.menu .cap{font-size:12px;color:var(--ink2);padding:6px 10px 2px}
+.menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 10px;border-radius:10px;font-weight:700;font-size:14px}
+.menu button:hover{background:var(--bg)}
+.step{position:relative}
+.step .more{position:absolute;right:8px;top:8px}
+.step .proj{padding-right:44px}
+.toast{position:absolute;left:20px;right:20px;bottom:108px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;font-weight:600;font-size:15px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+
+/* projects */
+.deck{background:var(--deep);color:#fff;border-radius:var(--r);padding:var(--s3);margin-bottom:10px;text-align:left;width:100%;display:block}
+.deck .kicker{color:#aab3ee}
+.deck h3{font-family:var(--font-h);font-weight:800;font-size:19px;margin:4px 0 6px}
+.deck p{font-size:15px;color:#e3e7ff}
+.cover{width:44px;height:44px;border-radius:12px;flex:none}
+.sec{font-family:var(--font-h);font-weight:800;font-size:13px;color:var(--ink2);letter-spacing:.03em;text-transform:uppercase;margin:var(--s3) 0 8px}
+
+/* project card */
+.back{font-family:var(--font-h);font-weight:700;font-size:14px;color:var(--ink2);min-height:44px;text-align:left}
+.blk{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#ffe9db;color:#a3360a;font-weight:700;font-size:14px;margin:6px 0}
+.note{position:relative;background:var(--note);border-radius:6px 6px 22px 6px;padding:16px 16px 14px;margin:var(--s3) 0;box-shadow:0 6px 14px #19204d18;transform:rotate(-1.2deg)}
+.note:before{content:"";position:absolute;top:-8px;left:50%;width:70px;height:18px;margin-left:-35px;background:#fff9;border-radius:3px;transform:rotate(2deg)}
+.note .human{color:#6a5a1b;font-size:13px;margin-bottom:6px}
+.note p{font-family:var(--font-i);font-style:italic;font-size:17px;line-height:1.45;color:#3d3411}
+.tasks .row.prop{border-style:dashed}
+.mini{display:flex;gap:6px;margin-left:auto}
+.mini button{width:44px;height:44px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-weight:800}
+
+/* record + inbox */
+.nav{position:absolute;left:16px;right:16px;bottom:18px;height:68px;background:var(--deep);border-radius:999px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:5}
+.nav .tab{min-width:64px;min-height:48px;color:#aab3ee;font-family:var(--font-h);font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.nav .tab.on{color:#fff}
+.nav .tab b{font-size:19px;line-height:1}
+.mic{width:64px;height:64px;margin-top:-26px;border-radius:50%;background:var(--decor);color:#fff;box-shadow:0 8px 18px #e05f1466,0 0 0 6px var(--bg);display:grid;place-items:center}
+.mic svg{width:28px;height:28px}
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:8;display:none;flex-direction:column;padding:54px 20px 24px;align-items:center;text-align:center}
+.sheet.on{display:flex}
+.sheet .fox{width:190px;margin:20px 0 6px}
+.wave{display:flex;gap:4px;align-items:center;height:36px;margin:12px 0}
+.wave i{width:5px;border-radius:3px;background:var(--decor);animation:w 1s ease-in-out infinite}
+@keyframes w{50%{transform:scaleY(.3)}}
+.heard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;font-size:18px;line-height:1.4;width:100%;text-align:left;margin-top:8px;min-height:96px}
+.sheet .btns{width:100%;margin-top:auto}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:30px}
+.empty .fox{width:200px}
+</style>
+</head>
+<body>
+<div class="dev" id="dev">
+  <span class="sep">Прототип концепції A «Паперовий ранок». Лис це fox-master-v5.svg. Кнопки нижче лише для огляду станів.</span>
+  <button data-go="focus" class="on">Фокус</button><button data-go="projects">Проєкти</button><button data-go="card">Картка проєкту</button><button data-go="inbox">Інбокс</button><button data-rec="1">Запис</button>
+  <button data-fstate="step" class="on">Є крок</button><button data-fstate="empty">Порожній фокус</button><button data-fstate="doing">Вручну: роблю</button><button data-fstate="done">Вручну: зроблено</button><button data-fstate="return">Повернення</button>
+  <span class="sep">Агенти (?work=): статуси рухаються подіями, клацати не треба</span>
+  <button data-work="none">Ніхто не працює</button><button data-work="doing" class="on">Один doing</button><button data-work="many">Кілька</button><button data-work="blocked">Blocked</button><button data-work="stale">Stale</button>
+  <span class="sep">Події агента (імітація)</span>
+  <button data-ev="begin">begin_work</button><button data-ev="handoff">handoff</button><button data-ev="finish">finish_work</button><button data-ev="block">block_work</button><button data-ev="beat">heartbeat</button>
+</div>
+
+<div class="phone" id="phone">
+
+  <!-- ФОКУС -->
+  <section class="scr on" id="focus">
+    <div class="kicker" id="f-kicker">Четвер, ранок</div>
+    <div id="f-main"></div>
+    <div class="chips" id="chips">
+      <button class="chip">Менше 10 хв</button><button class="chip on">15 хв і телефон</button><button class="chip">Мало енергії</button><button class="chip">Готовий зануритись</button>
+    </div>
+    <div class="lane"><h3>Потребує мене</h3>
+      <button class="row" data-go="card"><span class="dot"></span><span>Підтвердити 2 пропозиції агента<small>Легенько: бекенд</small></span><span class="pill warm">2</span></button>
+      <button class="row"><span class="dot"></span><span>Відповісти на питання про домен<small>Легенько</small></span></button>
+    </div>
+  </section>
+
+  <!-- ПРОЄКТИ -->
+  <section class="scr" id="projects">
+    <h1>Проєкти</h1><p class="human" style="margin:4px 0 14px">Три у фокусі, решта почекає.</p>
+    <div class="kicker" style="margin:2px 0 8px">У ФОКУСІ 3 / 3</div>
+    <button class="deck" data-go="card"><div class="kicker">Легенько</div><h3>Написати адаптери REST і MCP</h3><p>Далі: підняти базу й прогнати тести</p></button>
+    <button class="deck"><div class="kicker">Whisper</div><h3>Картки дня з голосового плану</h3><p>Далі: вибрати формат картки</p></button>
+    <button class="deck"><div class="kicker">Колекція кіно</div><h3>Тематичні обкладинки</h3><p>Далі: 3 пробні жанри</p></button>
+    <div class="sec">Решта</div>
+    <button class="row"><span class="cover" style="background:linear-gradient(135deg,#f8ca4e,#e05f14)"></span><span>Простір ідей<small>Ідея</small></span><span class="pill rest">пауза</span></button>
+    <button class="row"><span class="cover" style="background:linear-gradient(135deg,#aab3ee,#284bdf)"></span><span>Сайт-візитка<small>Крок завеликий</small></span><span class="pill warm">блок</span></button>
+    <button class="row"><span class="cover" style="background:linear-gradient(135deg,#d6e8c9,#6aa84f)"></span><span>Огляд тижня<small>Планування</small></span></button>
+  </section>
+
+  <!-- КАРТКА ПРОЄКТУ -->
+  <section class="scr" id="card">
+    <button class="back" data-go="projects">← Проєкти</button>
+    <div class="proj"><span class="dot"></span>Легенько · бекенд</div>
+    <h1 style="font-size:28px;margin:8px 0 6px">Написати адаптери REST і MCP</h1>
+    <div class="blk">Чекаю на когось</div>
+    <p class="why">Бо без них ні агенти, ні телефон не дістануться до ядра.</p>
+    <div class="note"><div class="human">Ти лишив це</div><p>Ядро й тести готові, база працює. Лишилось REST зверху, потім MCP.</p></div>
+    <div class="btns" style="margin-top:0"><button class="btn main">Підібрати</button><button class="btn soft">Лишити</button></div>
+    <div class="sec">Задачі</div>
+    <div class="tasks">
+      <div class="row prop"><span>Ендпоінти projects і tasks<small>Пропозиція агента</small></span><span class="mini"><button aria-label="Прийняти">✓</button><button aria-label="Відхилити">✕</button></span></div>
+      <div class="row prop"><span>Автентифікація токеном<small>Пропозиція агента</small></span><span class="mini"><button aria-label="Прийняти">✓</button><button aria-label="Відхилити">✕</button></span></div>
+      <div class="row"><span>Схема бази й міграції</span><span class="pill rest">зроблено</span></div>
+    </div>
+  </section>
+
+  <!-- ІНБОКС -->
+  <section class="scr" id="inbox">
+    <h1>Інбокс</h1><p class="human" style="margin:4px 0 14px">Ідеї почекають, вони нікуди не втечуть.</p>
+    <div id="inbox-list">
+      <div class="row"><span class="cover" style="background:linear-gradient(135deg,#f8ca4e,#e05f14)"></span><span>Мудборд для кожного проєкту<small>Вчора</small></span></div>
+      <div class="row"><span class="cover" style="background:linear-gradient(135deg,#aab3ee,#284bdf)"></span><span>Нагадування за настроєм<small>3 дні тому</small></span></div>
+      <div class="row"><span class="cover" style="background:linear-gradient(135deg,#d6e8c9,#6aa84f)"></span><span>Колекція рецептів<small>Минулого тижня</small></span></div>
+    </div>
+    <div class="empty" id="inbox-empty" style="display:none"><div class="fox" data-state="sleep"></div><h1 style="font-size:22px;margin-top:12px">Тихо</h1><p class="human">Нових ідей нема. Можна просто відпочити.</p></div>
+  </section>
+
+  <!-- НАВІГАЦІЯ -->
+  <nav class="nav" id="nav">
+    <button class="tab on" data-go="focus"><b>●</b>Фокус</button>
+    <button class="tab" data-go="projects"><b>▦</b>Проєкти</button>
+    <button class="mic" id="micbtn" aria-label="Швидкий запис"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="tab" data-go="inbox"><b>✎</b>Інбокс</button>
+  </nav>
+
+  <!-- ШВИДКИЙ ЗАПИС -->
+  <div class="sheet" id="sheet">
+    <div class="kicker" id="rec-title">Слухаю</div>
+    <div class="fox" id="rec-fox" data-state="listen"></div>
+    <div class="wave" id="wave"><i style="height:30px"></i><i style="height:18px;animation-delay:.1s"></i><i style="height:34px;animation-delay:.2s"></i><i style="height:22px;animation-delay:.3s"></i><i style="height:30px;animation-delay:.4s"></i><i style="height:14px;animation-delay:.5s"></i></div>
+    <div class="heard" id="heard">Сьогодні хочу попрацювати над віспером і зробити пару дрібних задач з інших проєктів…</div>
+    <div class="btns"><button class="btn soft" id="rec-cancel">Скасувати</button><button class="btn main" id="rec-next">Готово</button></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<template id="fox-tpl"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="112 32 915 939">
+  <title>Лис Легенько: еталон v5</title>
+  <g id="tail">
+    <path id="tail-base" fill="#E87224" fill-rule="evenodd" d="M354.0 887.5 C312.6 883.9 286.9 876.3 262.8 860.5 C258.4 857.6 249.4 851.1 248.9 850.5 C248.7 850.3 247.2 849.1 245.7 848.0 C244.1 846.8 242.6 845.6 242.2 845.2 C241.8 844.8 240.6 843.8 239.5 842.8 C234.4 838.6 226.8 831.1 221.8 825.2 C220.7 823.9 219.7 822.8 219.6 822.7 C219.4 822.7 218.2 821.1 216.8 819.2 C215.3 817.4 214.0 815.6 213.8 815.4 C211.7 813.3 201.8 797.3 198.0 789.9 C179.4 753.9 169.6 711.1 172.4 677.6 C172.7 674.2 172.6 671.5 172.3 665.9 C171.9 658.2 171.9 657.1 173.5 635.1 C176.4 596.3 169.3 569.4 149.0 542.7 C143.4 535.5 143.0 534.9 142.3 533.1 C139.9 526.7 145.4 520.6 157.8 515.6 C173.4 509.3 197.6 504.0 214.2 503.2 C216.4 503.1 221.4 502.7 225.3 502.5 C232.7 501.9 236.1 502.0 251.5 503.4 C282.4 506.1 334.2 529.1 355.4 549.7 C356.2 550.5 357.7 551.9 358.8 552.8 C359.9 553.8 361.1 554.8 361.5 555.2 C361.9 555.5 363.2 556.7 364.5 557.8 C368.3 561.1 375.6 568.6 379.6 573.3 C380.8 574.7 382.1 576.1 382.4 576.5 C389.7 583.4 407.2 614.0 414.6 632.7 C423.9 655.9 426.0 666.4 423.3 675.0 C422.6 677.1 421.5 681.6 420.8 684.9 C420.2 688.1 418.9 693.4 418.1 696.5 C413.0 716.2 408.3 739.4 407.4 749.7 C406.1 763.5 405.9 768.6 406.5 775.4 C406.8 779.0 407.0 783.5 407.0 785.4 C407.0 799.4 410.9 822.5 415.7 836.7 C418.7 845.9 420.4 850.0 426.5 864.1 C431.2 875.0 426.5 879.2 403.8 884.5 C390.4 887.7 370.1 888.9 354.0 887.5Z"/>
+    <path id="tail-shade" fill="#B93B04" fill-rule="evenodd" d="M354.0 887.5 C312.6 883.9 286.9 876.3 262.8 860.5 C258.4 857.6 249.4 851.1 248.9 850.5 C248.7 850.3 247.2 849.1 245.7 848.0 C244.1 846.8 242.6 845.6 242.2 845.2 C241.8 844.8 240.6 843.8 239.5 842.8 C234.4 838.6 226.8 831.1 221.8 825.2 C220.7 823.9 219.7 822.8 219.6 822.7 C219.4 822.7 218.2 821.1 216.8 819.2 C215.3 817.4 214.0 815.6 213.8 815.4 C211.7 813.3 201.8 797.3 198.0 789.9 C181.3 757.7 171.5 719.4 172.1 689.2 C172.3 679.1 173.0 677.3 176.7 677.3 C181.2 677.3 183.5 680.1 187.1 689.7 C193.5 706.8 208.0 732.0 219.6 746.2 C219.9 746.5 220.7 747.5 221.3 748.3 C222.0 749.1 222.8 750.1 223.2 750.5 C223.9 751.3 226.4 754.2 228.0 756.2 C229.7 758.2 238.6 767.0 240.5 768.5 C241.4 769.2 242.3 770.0 242.5 770.2 C242.7 770.4 244.1 771.6 245.7 772.8 C247.2 774.1 248.6 775.2 248.7 775.3 C248.8 775.4 249.5 776.0 250.4 776.6 C251.2 777.2 252.2 777.9 252.4 778.1 C252.7 778.4 255.8 780.5 259.2 782.8 C309.3 815.6 371.9 822.5 378.3 795.9 C378.6 794.5 379.6 784.6 380.2 776.5 C382.8 739.9 401.5 690.8 412.9 690.6 C418.5 690.4 418.9 692.8 415.6 706.7 C411.8 722.3 408.1 741.7 407.4 749.7 C406.1 763.5 405.9 768.6 406.5 775.4 C406.8 779.0 407.0 783.5 407.0 785.4 C407.0 799.4 410.9 822.5 415.7 836.7 C418.7 845.9 420.4 850.0 426.5 864.1 C431.2 875.0 426.5 879.2 403.8 884.5 C390.4 887.7 370.1 888.9 354.0 887.5Z"/>
+    <path id="tail-cream" fill="#FEF7E9" fill-rule="evenodd" d="M182.9 671.2 C174.2 670.1 172.6 668.6 172.1 661.1 C171.9 658.0 172.1 655.6 173.5 635.2 C176.4 596.1 169.3 569.4 149.0 542.7 C143.4 535.5 143.0 534.9 142.3 533.1 C139.9 526.7 145.4 520.6 157.8 515.6 C173.4 509.3 197.6 504.0 214.2 503.2 C216.4 503.1 221.4 502.7 225.3 502.5 C232.7 501.9 236.1 502.0 251.5 503.4 C278.5 505.7 320.7 523.0 346.2 542.2 C354.9 548.8 356.2 551.7 352.7 557.4 C351.8 558.9 350.4 561.4 349.6 562.8 C339.6 582.2 329.5 587.2 310.5 582.4 C299.7 579.6 298.8 580.5 301.0 591.8 C308.3 630.3 282.6 663.9 254.7 652.3 C248.4 649.7 234.5 641.6 231.0 638.5 C230.3 638.0 229.1 636.9 228.2 636.2 C227.3 635.4 226.4 634.7 226.2 634.5 C225.0 633.3 222.6 632.0 221.7 632.0 C219.3 632.0 218.8 632.9 217.3 639.7 C212.5 661.5 199.6 673.3 182.9 671.2Z"/>
+    <path id="tail-outline" fill="#222141" fill-rule="evenodd" d="M362.9 904.5 C362.8 904.4 358.8 904.2 354.0 904.0 C327.1 903.1 286.5 892.3 267.1 881.0 C259.5 876.6 255.1 875.1 248.0 874.2 C241.1 873.3 238.2 872.1 233.4 868.1 C228.5 863.8 227.4 862.3 225.7 856.1 C224.1 850.6 222.2 847.8 214.5 839.8 C213.1 838.4 211.3 836.4 210.5 835.5 C209.8 834.6 208.9 833.6 208.6 833.3 C208.3 833.1 207.6 832.2 207.0 831.3 C206.4 830.5 205.7 829.7 205.5 829.5 C205.3 829.3 204.5 828.3 203.8 827.3 C203.0 826.3 202.1 825.1 201.7 824.7 C182.4 802.2 164.4 757.8 159.4 720.0 C157.0 702.5 156.4 687.9 157.5 674.1 C157.8 670.3 158.1 665.9 158.2 664.3 C158.3 662.8 158.7 659.0 159.0 656.0 C159.5 652.5 159.8 646.7 160.0 640.0 C160.2 634.2 160.5 627.7 160.7 625.5 C162.1 610.9 159.0 589.1 153.6 576.1 C150.6 568.9 140.3 551.0 138.3 549.7 C138.2 549.6 137.6 548.8 137.0 548.0 C136.4 547.2 135.6 546.0 135.1 545.4 C132.5 542.2 131.4 540.8 128.5 536.8 C119.1 524.3 133.9 507.6 162.2 499.0 C204.0 486.3 244.9 485.4 283.1 496.4 C307.4 503.3 335.8 517.1 351.4 529.4 C352.7 530.5 354.9 532.1 356.8 533.5 C357.6 534.0 358.5 534.8 358.8 535.1 C359.2 535.4 360.5 536.4 361.7 537.4 C365.0 540.0 369.1 543.4 369.5 543.8 C369.7 544.0 370.7 544.8 371.7 545.7 C374.1 547.6 387.5 561.1 389.2 563.2 C389.9 564.1 390.6 565.0 390.8 565.2 C391.0 565.4 391.6 566.1 392.2 566.8 C392.7 567.6 393.3 568.3 393.5 568.5 C393.7 568.7 394.4 569.6 395.0 570.5 C395.6 571.4 396.4 572.5 396.7 572.8 C400.1 576.6 410.0 591.9 415.2 601.6 C422.3 614.8 425.0 620.7 428.8 632.0 C433.1 644.7 433.3 645.0 437.9 643.6 C442.3 642.3 445.4 647.0 446.6 657.0 C447.2 661.6 447.0 662.6 441.8 675.8 C440.1 680.4 437.4 687.5 435.9 691.5 C413.8 752.4 418.2 824.0 446.6 866.8 C451.6 874.4 452.3 876.2 451.2 880.3 C449.6 886.5 445.5 890.5 440.0 891.3 C433.4 892.3 431.0 892.9 424.5 895.0 C404.3 901.5 396.8 903.0 376.2 904.3 C370.5 904.7 363.2 904.8 362.9 904.5Z M384.0 884.8 C402.5 883.1 419.3 878.7 423.2 874.4 C426.1 871.3 425.8 869.8 420.2 856.8 C410.9 835.1 406.1 815.4 404.7 792.3 C403.1 766.7 403.1 765.9 404.7 748.5 C405.7 738.3 410.4 715.1 415.5 695.5 C416.3 692.4 417.4 687.5 418.0 684.7 C418.6 681.8 419.6 677.6 420.3 675.2 C422.6 666.9 422.2 663.1 417.0 647.6 C408.7 622.5 390.3 587.9 379.6 577.3 C379.2 576.9 378.0 575.5 376.9 574.2 C372.7 569.3 367.0 563.4 363.2 560.1 C361.5 558.7 359.9 557.2 359.5 556.8 C359.1 556.5 358.0 555.5 357.0 554.6 C356.0 553.8 354.4 552.4 353.5 551.5 C345.3 543.7 329.5 533.3 315.8 526.6 C291.4 514.7 268.9 507.5 251.5 506.0 C236.1 504.7 232.7 504.6 225.3 505.1 C221.4 505.4 216.4 505.7 214.2 505.8 C181.1 507.5 145.0 520.2 145.0 530.1 C145.0 532.3 147.4 537.0 149.2 538.5 C149.4 538.7 150.9 540.6 152.4 542.7 C172.5 570.0 179.1 596.0 176.2 636.2 C174.5 659.6 174.6 658.1 175.0 664.8 C175.2 668.3 175.3 672.7 175.2 674.7 C173.2 709.4 179.5 742.4 194.5 776.0 C202.5 794.0 214.2 812.9 223.0 822.6 C223.8 823.5 225.6 825.5 227.0 827.0 C231.1 831.6 237.5 837.8 241.5 841.2 C242.6 842.1 243.5 842.9 243.6 843.1 C243.7 843.2 245.2 844.5 247.1 845.9 C249.0 847.3 250.7 848.7 250.8 848.9 C251.3 849.5 260.4 855.9 264.8 858.8 C287.8 873.9 313.2 881.3 354.0 884.8 C361.4 885.4 377.3 885.5 384.0 884.8Z"/>
+  </g>
+  <g id="body">
+    <path id="body-base" fill="#E87224" fill-rule="evenodd" d="M614.5 943.7 C613.0 943.5 608.9 943.2 605.3 943.0 C561.0 940.6 511.7 925.2 480.7 903.9 C475.6 900.5 474.6 899.7 467.7 893.8 C465.6 892.1 453.2 879.6 451.5 877.5 C450.6 876.4 449.6 875.3 449.3 875.0 C449.0 874.7 448.2 873.8 447.5 872.8 C446.8 871.9 445.9 870.9 445.6 870.5 C440.5 865.6 431.2 845.9 426.7 830.7 C418.4 802.6 416.5 764.6 421.9 732.8 C426.3 706.4 438.4 671.5 451.1 647.9 C452.9 644.7 455.2 640.2 456.3 638.1 C469.1 612.5 474.5 605.4 481.0 605.5 C483.4 605.6 483.4 605.6 497.0 611.3 C502.4 613.6 510.9 616.8 518.8 619.5 C543.5 627.9 545.7 628.1 551.9 622.1 C556.1 617.9 557.4 617.8 564.3 621.0 C566.6 622.1 572.0 624.4 576.2 626.2 C585.1 629.9 592.8 633.6 594.2 634.8 C598.9 638.7 601.9 639.7 611.0 640.0 C615.1 640.2 620.0 640.5 621.8 640.6 C623.7 640.8 628.1 641.0 631.7 641.0 C657.0 641.0 659.4 642.3 657.5 654.5 C654.3 675.1 663.9 697.5 681.0 709.0 C681.6 709.4 682.3 709.9 682.5 710.2 C683.0 710.7 691.6 716.4 699.8 721.7 C703.7 724.1 709.7 728.1 713.2 730.5 C716.6 732.9 721.6 736.3 724.2 738.0 C732.9 743.8 740.9 750.9 747.8 758.8 C748.9 760.1 750.2 761.5 750.7 762.0 C751.7 763.0 755.3 767.4 757.6 770.2 C758.4 771.3 760.9 775.0 762.9 778.5 C765.0 781.9 766.9 785.0 767.2 785.3 C775.5 794.2 783.5 792.6 799.8 778.8 C800.6 778.2 801.7 777.3 802.3 776.8 C804.1 775.4 810.6 768.8 812.2 766.8 C812.9 765.9 813.7 764.9 814.0 764.6 C814.3 764.3 815.1 763.4 815.7 762.5 C816.3 761.6 816.9 760.8 817.0 760.7 C818.1 759.9 825.2 747.7 828.6 740.7 C834.2 728.9 836.2 723.8 838.7 714.3 C840.5 707.3 841.0 706.1 842.5 704.7 C843.7 703.7 843.9 703.6 849.7 703.1 C865.5 701.6 869.9 672.3 859.0 642.1 C854.4 629.4 855.1 627.2 864.7 623.4 C874.8 619.4 878.6 622.5 883.8 639.0 C892.2 666.2 897.7 694.6 899.0 718.5 C899.2 721.8 899.5 726.1 899.7 728.0 C900.1 732.5 900.1 752.8 899.7 757.0 C899.5 758.7 899.2 763.9 899.0 768.5 C898.7 777.1 897.8 785.3 895.8 799.3 C895.2 803.8 894.2 810.8 893.7 814.8 C890.7 836.3 881.6 863.5 868.8 889.0 C853.7 919.4 835.9 929.2 813.1 919.6 C798.1 913.2 795.4 907.2 793.5 875.8 C791.2 837.7 791.0 836.1 787.9 833.9 C782.1 829.7 779.7 840.6 781.5 863.1 C781.7 866.4 782.2 872.8 782.5 877.2 C782.8 881.6 783.3 888.6 783.6 892.8 C785.6 922.6 767.7 938.2 738.3 932.2 C730.4 930.6 713.7 922.9 710.8 919.5 C710.6 919.3 709.7 918.6 708.7 917.9 C707.7 917.1 706.7 916.4 706.5 916.2 C706.3 916.0 705.4 915.2 704.5 914.5 C703.6 913.8 702.5 912.8 702.0 912.3 C701.5 911.9 700.0 910.5 698.6 909.3 C688.5 900.4 687.4 897.7 688.5 884.0 C690.6 857.4 684.5 834.1 672.3 822.1 C665.5 815.4 659.8 813.0 648.7 812.0 C644.3 811.6 640.8 810.7 639.3 809.5 C636.5 807.2 634.4 804.8 630.6 799.5 C618.4 782.4 607.6 774.5 586.9 767.7 C572.0 762.8 565.0 762.8 565.0 767.8 C565.0 770.4 566.7 771.5 576.2 775.4 C597.1 783.8 610.6 793.5 619.1 806.2 C624.2 814.0 623.7 815.9 613.8 825.4 C604.7 834.0 599.7 845.5 603.3 849.3 C605.8 852.0 608.9 850.1 614.4 842.5 C618.2 837.1 620.9 834.1 624.3 831.4 C625.1 830.7 625.9 830.1 626.0 830.0 C631.4 823.8 647.4 821.5 655.6 825.7 C670.5 833.2 676.5 846.8 676.9 873.3 C677.1 888.9 676.8 892.2 673.6 904.8 C666.2 934.4 646.8 947.1 614.5 943.7Z M889.8 907.8 C876.9 905.9 875.9 902.7 883.2 886.0 C893.3 862.5 900.5 838.7 904.6 814.8 C907.4 799.0 910.5 796.1 925.2 795.1 C955.0 793.3 964.8 813.4 954.5 855.3 C945.8 890.6 919.4 912.0 889.8 907.8Z"/>
+    <path id="body-shade" fill="#B93B04" fill-rule="evenodd" d="M632.2 942.7 C630.7 942.1 630.0 940.9 629.3 937.3 C628.9 935.4 628.1 932.6 627.4 931.0 C622.8 920.0 621.7 914.0 622.1 901.3 C622.9 871.6 636.4 846.6 655.3 839.8 C657.1 839.1 658.6 838.5 658.8 838.4 C669.2 830.4 676.5 844.5 676.9 873.3 C677.1 890.2 676.1 897.8 671.6 912.0 C665.8 930.3 643.8 947.5 632.2 942.7Z M908.4 904.9 C906.5 904.0 906.0 902.4 905.1 894.0 C903.3 876.2 905.9 863.3 915.9 841.2 C921.0 829.9 929.7 818.9 939.8 810.7 C942.0 809.0 944.2 807.2 944.7 806.7 C957.1 795.1 962.6 822.4 954.5 855.3 C948.7 878.7 938.3 893.2 921.3 901.7 C914.9 904.9 910.8 905.9 908.4 904.9Z M510.7 653.0 C488.5 652.8 486.3 652.6 473.7 650.5 C467.5 649.4 463.1 648.9 457.6 648.6 C452.9 648.3 452.8 645.1 456.9 636.8 C469.2 612.5 474.6 605.4 481.0 605.5 C483.4 605.6 483.4 605.6 497.0 611.3 C502.2 613.5 511.0 616.8 518.5 619.4 C541.8 627.4 545.0 627.8 550.7 623.8 C554.4 621.3 555.9 621.1 560.6 622.9 C570.3 626.5 586.2 633.4 588.5 634.9 C595.4 639.6 592.2 643.5 578.5 647.0 C555.7 652.7 547.4 653.4 510.7 653.0Z"/>
+    <path id="body-outline" fill="#222141" fill-rule="evenodd" d="M613.2 959.8 C612.4 959.7 608.8 959.3 605.0 958.8 C601.2 958.4 597.1 958.0 595.8 957.8 C587.0 957.0 563.7 953.0 551.2 950.0 C530.1 945.1 501.7 934.2 484.6 924.6 C480.8 922.5 469.1 914.9 468.5 914.2 C468.3 913.9 467.5 913.3 466.6 912.7 C465.7 912.1 464.7 911.4 464.4 911.1 C464.1 910.7 463.1 909.9 462.2 909.2 C461.3 908.4 460.2 907.5 459.8 907.1 C451.4 898.0 444.9 893.3 438.0 891.5 C428.5 889.1 423.5 882.4 424.6 873.6 C425.2 869.3 424.9 868.3 419.9 856.8 C410.5 835.1 405.8 815.4 404.3 792.3 C402.7 766.7 402.7 765.9 404.4 748.5 C405.3 738.3 410.1 715.1 415.1 695.5 C415.9 692.4 417.1 687.2 417.8 684.0 C418.5 680.8 419.5 676.6 420.0 674.7 C421.0 671.4 421.1 670.6 421.3 663.8 C421.6 655.5 421.8 654.5 425.0 648.1 C427.8 642.5 429.0 641.8 432.8 643.5 C436.2 645.1 437.6 643.8 441.8 635.4 C444.7 629.7 451.0 618.1 454.5 612.2 C460.0 603.0 460.3 601.8 459.5 595.0 C458.9 589.5 463.8 585.9 471.7 585.8 C476.2 585.8 476.6 586.0 488.7 591.8 C503.0 598.8 522.7 607.1 538.3 612.8 C550.2 617.2 553.0 619.1 553.0 623.0 C553.0 633.1 535.4 630.3 495.7 613.8 C476.1 605.7 476.0 605.8 459.3 639.1 C458.2 641.2 455.9 645.7 454.1 648.9 C429.4 694.6 417.2 753.0 423.3 797.3 C427.4 827.9 438.5 859.7 448.6 869.5 C448.9 869.9 449.8 870.9 450.5 871.8 C451.2 872.8 452.0 873.7 452.3 874.0 C452.6 874.3 453.6 875.4 454.5 876.5 C456.2 878.6 467.6 890.1 469.7 891.8 C476.3 897.5 477.6 898.5 482.3 901.7 C504.7 917.1 534.3 928.7 567.0 934.8 C581.3 937.5 596.5 939.6 605.0 940.0 C608.4 940.2 613.1 940.5 615.5 940.7 C651.2 943.9 667.8 929.3 673.4 889.8 C681.4 833.8 644.9 804.6 616.6 844.5 C609.9 854.1 605.4 856.3 601.1 852.1 C595.4 846.6 599.8 835.3 612.8 822.3 C621.1 814.0 619.7 808.2 606.9 796.7 C605.8 795.6 604.3 794.3 603.7 793.7 C599.1 789.3 586.0 782.2 574.1 777.5 C566.6 774.6 563.4 772.9 562.1 771.2 C558.5 766.6 563.1 760.9 570.3 760.9 C578.6 761.0 597.4 767.6 608.8 774.4 C618.0 779.9 625.6 787.2 632.9 797.5 C640.1 807.5 641.0 808.2 650.4 809.2 C676.4 811.9 691.8 835.3 691.8 872.2 C691.8 877.1 691.7 884.4 691.6 888.3 C691.4 898.2 692.2 899.8 700.7 907.3 C702.0 908.5 703.5 909.9 704.0 910.3 C704.5 910.8 705.6 911.8 706.5 912.5 C707.4 913.2 708.3 914.0 708.5 914.2 C708.7 914.4 709.7 915.1 710.7 915.9 C711.7 916.6 712.6 917.3 712.8 917.5 C718.0 923.7 735.9 929.8 748.7 929.8 C772.4 929.8 782.2 918.6 780.5 893.7 C780.2 889.2 779.8 882.1 779.5 878.0 C779.2 873.9 778.7 867.5 778.5 863.7 C776.5 839.0 778.7 829.3 786.2 829.3 C792.0 829.3 793.9 834.0 795.0 850.4 C795.6 859.4 796.0 866.1 796.5 874.8 C798.4 906.0 800.8 911.6 814.8 917.1 C836.1 925.6 851.5 916.8 865.8 888.0 C878.6 862.5 887.7 835.3 890.7 813.8 C891.2 809.8 892.2 802.8 892.8 798.3 C894.8 784.3 895.7 776.1 896.0 767.5 C896.2 762.9 896.5 757.7 896.7 756.0 C897.1 751.9 897.1 733.5 896.7 729.0 C896.5 727.1 896.2 722.8 896.0 719.5 C894.9 699.5 890.3 673.1 884.3 652.2 C876.2 623.6 875.2 622.5 862.3 627.3 C843.7 634.1 835.3 633.7 835.3 625.9 C835.4 621.2 838.4 618.8 850.2 614.4 C859.8 610.7 864.8 608.7 871.6 605.7 C883.0 600.7 886.5 600.5 891.0 604.7 C894.2 607.6 894.7 609.8 893.5 614.0 C892.0 619.2 892.1 619.6 897.0 634.5 C902.3 650.5 902.7 651.9 906.0 668.6 C913.1 704.4 913.7 709.7 914.0 741.5 C914.2 768.8 914.2 767.9 916.2 771.9 C919.2 777.9 923.8 780.3 933.5 781.2 C949.4 782.5 956.5 785.8 963.8 795.0 C972.7 806.1 976.4 827.7 973.0 848.7 C972.6 851.4 972.2 856.1 972.0 860.3 C971.6 870.1 971.1 871.4 964.9 878.7 C964.5 879.1 963.0 881.6 961.4 884.1 C957.1 891.4 955.8 893.1 949.9 900.2 C938.2 914.2 919.5 923.7 903.7 923.7 C897.6 923.8 887.1 922.8 877.4 921.3 C869.3 920.0 867.2 920.6 860.7 925.7 C842.2 940.2 825.4 941.8 802.9 931.1 C793.9 926.8 792.6 927.1 784.7 934.6 C774.7 944.2 764.8 947.8 748.5 947.8 C730.3 947.8 719.8 944.1 699.1 930.2 C688.1 922.8 687.3 923.0 678.7 934.5 C664.7 953.3 641.4 962.3 613.2 959.8Z M906.6 904.5 C914.6 902.7 925.5 897.5 930.2 893.2 C941.6 882.6 947.4 872.2 951.8 854.3 C961.6 814.5 953.0 796.0 925.4 797.8 C912.1 798.7 909.8 801.0 907.2 816.5 C903.3 839.2 895.9 863.7 885.9 886.8 C880.1 900.3 880.6 903.7 888.7 905.0 C891.9 905.5 903.7 905.2 906.6 904.5Z"/>
+  </g>
+  <g id="left-ear">
+    <path id="left-ear-base" fill="#E87224" fill-rule="evenodd" d="M434.5 286.7 C432.0 285.7 426.7 277.2 424.9 271.5 C423.6 267.5 420.7 254.7 420.0 250.2 C419.4 246.6 419.0 243.1 417.1 227.2 C415.8 216.0 416.3 181.5 418.0 165.1 C420.9 136.4 430.4 107.2 440.0 97.3 C440.5 96.8 441.2 96.0 441.7 95.5 C450.7 85.2 467.1 82.4 485.3 87.9 C502.4 93.0 533.8 109.9 548.5 121.8 C549.0 122.3 550.5 123.4 551.7 124.4 C555.2 127.2 559.1 130.4 559.5 130.8 C559.7 131.0 560.7 131.8 561.7 132.7 C565.3 135.7 581.2 151.8 583.2 154.6 C592.2 167.2 592.4 168.1 586.4 173.0 C585.4 173.8 584.3 174.7 584.0 175.0 C583.7 175.3 582.5 176.2 581.5 177.0 C580.4 177.8 579.4 178.6 579.3 178.7 C579.2 178.8 578.2 179.6 577.0 180.5 C575.8 181.4 574.8 182.2 574.7 182.3 C574.6 182.4 573.6 183.2 572.5 184.0 C571.4 184.8 570.3 185.6 570.2 185.8 C570.0 186.0 568.6 187.1 567.2 188.2 C560.3 193.2 558.0 196.0 555.6 201.8 C551.8 211.2 547.7 215.9 537.3 222.5 C536.0 223.4 534.3 224.5 533.7 225.0 C533.0 225.5 531.2 227.0 529.7 228.2 C528.1 229.4 526.7 230.6 526.5 230.8 C526.3 231.0 525.3 231.8 524.3 232.7 C522.0 234.6 503.8 252.8 501.1 255.8 C490.6 268.1 483.2 271.6 472.7 269.3 C468.9 268.5 465.7 268.4 463.8 269.1 C462.1 269.7 452.3 276.4 451.2 277.8 C450.8 278.2 443.0 284.0 441.2 285.2 C438.8 286.8 436.1 287.4 434.5 286.7Z"/>
+    <path id="left-ear-shade" fill="#B93B04" fill-rule="evenodd" d="M418.6 212.7 C414.1 209.1 416.7 160.6 422.7 136.5 C426.7 120.8 434.5 103.0 440.0 97.3 C440.5 96.8 441.2 96.0 441.7 95.5 C456.6 78.5 484.4 82.3 525.6 106.7 C538.3 114.3 539.3 115.8 534.6 120.6 C530.1 125.0 530.0 125.1 523.5 134.6 C515.4 146.3 514.0 146.7 501.5 139.6 C475.2 124.7 462.0 135.7 462.0 172.7 C462.0 182.8 461.0 189.4 459.0 191.7 C458.6 192.1 458.3 192.6 458.3 192.7 C458.3 194.5 448.2 202.1 441.0 205.7 C428.9 211.7 420.7 214.3 418.6 212.7Z"/>
+    <path id="left-ear-cream" fill="#FEF7E9" fill-rule="evenodd" d="M476.8 254.6 C475.8 254.3 473.6 252.4 472.4 250.9 C465.3 242.0 460.2 209.2 462.4 187.2 C462.5 185.3 462.8 179.3 463.0 173.7 C464.0 139.6 473.4 128.4 494.0 136.9 C499.6 139.2 512.0 146.9 514.9 149.9 C515.2 150.3 516.3 151.3 517.3 152.1 C518.8 153.5 521.5 156.3 525.1 160.3 C525.7 161.0 526.9 162.5 527.8 163.6 C528.8 164.8 529.7 166.0 530.0 166.3 C531.1 167.5 535.2 174.0 537.2 177.8 C545.1 193.0 543.2 201.7 529.8 210.5 C527.6 211.9 525.3 213.5 524.7 214.1 C524.0 214.6 522.2 216.0 520.7 217.2 C519.1 218.4 517.7 219.6 517.5 219.8 C517.3 220.0 516.6 220.6 516.0 221.1 C511.9 224.5 498.8 237.4 492.1 244.7 C483.7 253.9 480.6 255.9 476.8 254.6Z"/>
+    <path id="left-ear-outline" fill="#222141" fill-rule="evenodd" d="M425.3 301.6 C419.9 300.6 419.1 299.5 415.1 287.3 C403.3 250.8 398.8 215.8 401.5 180.2 C401.7 176.3 402.1 171.5 402.2 169.4 C403.1 151.1 409.6 123.3 416.6 107.5 C418.7 102.6 424.7 92.4 426.1 91.2 C426.3 91.0 427.1 90.0 427.9 89.0 C445.4 65.5 473.6 64.1 515.2 84.5 C528.1 90.9 547.3 102.8 555.5 109.5 C556.1 110.0 557.0 110.7 557.6 111.1 C560.3 113.1 562.5 114.8 562.8 115.1 C563.0 115.3 564.0 116.2 565.0 117.0 C566.0 117.8 570.2 121.9 574.4 126.0 C586.4 137.8 586.8 138.0 593.7 138.4 C598.8 138.6 600.0 139.0 602.2 141.3 C606.6 145.7 606.5 148.3 601.8 153.1 C600.5 154.4 598.8 156.6 597.9 157.8 C592.6 166.0 591.0 165.4 572.5 147.1 C566.5 141.1 560.7 135.5 559.7 134.7 C558.7 133.8 557.7 133.0 557.5 132.8 C557.1 132.4 552.9 128.9 549.7 126.4 C548.5 125.4 547.2 124.4 546.8 124.1 C546.5 123.7 545.4 123.0 544.5 122.3 C543.6 121.7 542.6 121.0 542.3 120.7 C540.5 118.9 519.2 105.9 511.5 102.0 C475.0 83.2 452.6 83.3 440.0 102.5 C429.0 119.1 422.2 144.8 420.0 178.7 C419.5 185.9 419.5 220.8 420.0 224.8 C420.3 228.0 421.4 236.8 422.5 246.0 C423.5 254.1 428.8 275.8 432.6 287.2 C436.9 300.2 435.2 303.6 425.3 301.6Z"/>
+  </g>
+  <g id="right-ear">
+    <path id="right-ear-base" fill="#E87224" fill-rule="evenodd" d="M885.8 212.3 C882.5 211.7 877.8 209.3 872.8 205.7 C869.4 203.3 864.9 200.0 864.5 199.5 C864.3 199.3 863.2 198.4 862.0 197.5 C860.8 196.6 859.7 195.7 859.5 195.5 C859.3 195.3 858.3 194.4 857.2 193.7 C856.1 192.9 854.6 191.7 854.0 191.2 C849.6 187.3 837.4 180.1 832.5 178.6 C831.0 178.1 828.5 177.3 826.9 176.8 C821.3 175.1 817.0 171.0 817.0 167.4 C817.0 165.5 817.7 164.8 820.7 163.8 C827.5 161.5 827.9 155.0 821.5 150.1 C818.8 147.9 805.2 142.5 791.2 137.9 C773.5 132.1 773.7 129.7 793.2 110.1 C796.1 107.2 800.8 102.7 803.5 100.2 C806.2 97.7 809.2 94.9 810.2 94.0 C811.1 93.2 813.3 91.1 815.2 89.5 C817.0 87.9 818.8 86.3 819.1 85.9 C821.5 83.5 831.2 77.0 841.2 71.3 C869.2 55.3 878.0 55.4 890.8 71.7 C899.9 83.1 906.3 95.1 909.8 107.2 C914.0 121.2 920.3 154.1 920.8 164.0 C921.0 168.0 921.6 177.3 922.3 186.5 C923.0 194.6 922.8 197.4 921.5 202.6 C918.6 214.1 917.5 214.6 908.7 208.9 C902.2 204.6 899.8 204.6 895.5 208.7 C892.0 212.1 889.3 213.1 885.8 212.3Z"/>
+    <path id="right-ear-shade" fill="#B93B04" fill-rule="evenodd" d="M909.7 145.8 C908.5 145.6 905.3 145.0 902.6 144.5 C893.4 142.9 892.2 141.7 889.8 131.1 C884.6 107.9 871.9 98.2 859.8 108.1 C859.4 108.4 858.4 109.2 857.4 109.9 C856.4 110.7 853.5 113.3 851.0 115.7 C842.0 124.3 840.7 124.2 830.7 114.0 C830.0 113.3 828.2 111.6 826.5 110.2 C824.9 108.7 823.3 107.3 822.9 106.9 C822.0 106.0 816.9 102.7 815.4 102.1 C807.2 98.7 807.0 97.8 813.2 91.5 C820.3 84.3 827.1 79.4 841.2 71.3 C871.0 54.2 879.0 55.0 894.4 76.5 C905.4 91.7 910.1 103.8 915.0 129.2 C918.2 145.4 917.5 147.5 909.7 145.8Z"/>
+    <path id="right-ear-cream" fill="#FEF7E9" fill-rule="evenodd" d="M884.0 195.9 C882.8 195.3 881.2 194.4 880.4 193.8 C877.6 191.7 873.8 188.9 873.5 188.5 C873.3 188.3 872.2 187.4 871.0 186.5 C869.8 185.6 868.7 184.7 868.5 184.5 C868.3 184.3 867.3 183.4 866.2 182.7 C865.1 181.9 863.6 180.8 863.0 180.2 C861.5 178.9 852.7 172.9 848.9 170.7 C842.8 167.1 838.7 165.3 832.7 163.5 C828.0 162.1 827.2 161.0 827.2 156.2 C827.2 152.2 827.6 151.1 831.3 146.0 C832.4 144.4 834.5 140.9 836.0 138.1 C843.9 123.3 854.6 111.3 863.4 107.3 C882.5 98.7 892.7 124.6 892.5 181.5 C892.4 196.0 890.5 199.2 884.0 195.9Z"/>
+    <path id="right-ear-outline" fill="#222141" fill-rule="evenodd" d="M914.0 225.8 C910.8 225.2 903.0 222.4 903.0 221.7 C903.0 221.6 902.4 221.1 901.8 220.7 C897.1 217.8 894.7 211.0 897.2 207.7 C899.6 204.6 903.2 205.0 908.7 209.0 C920.9 218.0 921.3 216.5 918.5 176.0 C918.2 172.2 917.9 167.3 917.8 165.0 C917.2 151.7 908.9 112.5 904.4 100.8 C899.3 87.9 888.1 71.0 881.2 65.8 C880.4 65.3 879.6 64.7 879.4 64.4 C876.7 61.9 869.5 61.8 862.0 64.2 C852.8 67.2 826.3 82.5 821.1 87.9 C820.8 88.3 819.0 89.9 817.2 91.5 C815.3 93.1 813.1 95.1 812.2 96.0 C811.2 96.9 808.2 99.7 805.5 102.2 C797.2 109.8 788.2 119.1 785.5 122.8 C784.9 123.6 784.4 124.2 784.3 124.3 C784.2 124.4 783.8 125.1 783.4 125.8 C781.1 130.5 782.6 132.0 793.6 135.7 C824.5 145.9 833.0 151.9 828.2 160.2 C825.3 165.1 822.4 164.9 808.3 158.8 C793.3 152.4 785.4 149.7 766.0 144.5 C752.9 141.0 749.0 131.2 758.3 125.1 C762.6 122.3 764.6 120.3 769.2 114.5 C771.7 111.4 772.2 110.8 776.9 105.8 C781.1 101.3 793.2 89.4 795.9 87.0 C796.6 86.4 798.0 85.2 799.0 84.3 C800.7 82.8 802.0 81.8 806.0 78.3 C807.0 77.5 808.5 76.2 809.3 75.5 C812.3 72.9 812.7 72.6 814.4 71.4 C815.4 70.8 816.3 70.0 816.5 69.8 C817.2 69.1 830.6 60.0 835.0 57.3 C858.0 43.4 878.2 40.6 889.1 49.9 C889.7 50.4 890.9 51.4 891.8 52.1 C893.5 53.3 898.4 58.2 900.8 61.0 C905.2 66.4 914.7 83.2 919.3 94.2 C933.3 127.0 943.2 205.5 935.1 219.2 C932.1 224.3 922.7 227.2 914.0 225.8Z"/>
+  </g>
+  <g id="head">
+    <path id="head-base" fill="#E87224" fill-rule="evenodd" d="M773.0 793.3 C768.3 791.6 765.3 788.5 760.3 780.0 C758.1 776.4 755.6 772.5 754.7 771.3 C752.6 768.7 748.8 764.2 747.7 763.0 C747.2 762.5 745.9 761.1 744.8 759.8 C738.2 752.2 730.8 745.7 722.2 740.0 C719.6 738.3 714.6 734.9 711.2 732.5 C707.7 730.1 701.7 726.1 697.8 723.7 C689.5 718.4 681.0 712.7 680.5 712.2 C680.3 711.9 679.6 711.4 678.9 711.0 C669.6 704.8 659.9 691.3 655.9 678.9 C653.5 671.8 653.2 668.7 653.7 656.3 C654.0 648.3 652.2 647.5 631.6 647.0 C625.4 646.9 620.2 646.6 620.0 646.5 C619.8 646.4 615.3 646.2 609.9 646.0 C597.3 645.6 596.7 645.4 593.1 639.5 C592.3 638.2 591.1 636.8 590.5 636.3 C589.8 635.9 589.1 635.3 588.9 635.1 C587.8 634.2 578.2 629.9 568.0 625.8 C561.4 623.2 559.2 622.5 554.0 621.2 C522.8 613.3 468.5 586.6 445.7 568.0 C444.3 566.9 443.1 565.8 443.0 565.7 C442.9 565.5 441.9 564.6 440.7 563.6 C436.4 560.1 428.6 552.0 424.4 546.7 C423.4 545.5 422.3 544.1 421.8 543.5 C395.3 510.3 387.0 464.3 396.4 402.4 C399.7 380.4 416.2 328.4 422.3 320.6 C425.1 317.0 426.6 316.0 430.5 314.9 C434.9 313.7 436.2 311.9 435.9 307.7 C435.7 305.1 435.4 304.1 430.7 291.3 C426.7 280.2 426.9 276.2 431.8 271.7 C432.5 271.0 433.4 270.2 433.8 269.8 C434.2 269.4 435.7 268.2 437.2 267.2 C438.6 266.1 440.0 265.0 440.2 264.8 C440.3 264.6 441.4 263.8 442.5 263.0 C443.6 262.2 444.6 261.4 444.7 261.3 C444.8 261.2 445.8 260.4 447.0 259.5 C448.2 258.6 449.2 257.8 449.3 257.7 C449.4 257.6 450.4 256.8 451.5 256.0 C452.6 255.2 454.3 253.9 455.3 253.0 C463.6 246.3 467.3 245.3 470.6 249.1 C478.3 257.8 480.6 257.3 492.1 244.7 C498.8 237.4 511.9 224.5 516.0 221.1 C516.6 220.6 517.3 220.0 517.5 219.8 C517.7 219.6 519.1 218.4 520.7 217.2 C522.2 216.0 524.0 214.6 524.7 214.1 C525.3 213.5 527.6 211.9 529.8 210.5 C538.4 204.8 541.1 201.1 542.0 193.2 C542.9 185.8 544.3 183.9 555.5 175.7 C557.3 174.3 559.0 173.0 559.2 172.8 C559.3 172.6 560.4 171.8 561.5 171.0 C562.6 170.2 563.6 169.4 563.7 169.3 C563.8 169.2 564.8 168.4 566.0 167.5 C567.2 166.6 568.2 165.8 568.3 165.7 C568.6 165.4 573.3 161.8 575.8 160.1 C580.0 157.2 583.0 156.7 587.3 158.2 C591.6 159.6 592.7 159.2 595.5 155.5 C599.7 149.8 599.6 149.8 623.3 144.0 C654.4 136.3 659.9 135.5 686.7 135.0 C722.8 134.4 737.1 135.4 759.7 140.2 C777.6 144.0 791.0 148.3 808.7 156.0 C817.6 159.9 819.8 160.6 826.7 162.0 C838.1 164.3 854.2 172.4 863.0 180.2 C863.6 180.8 865.1 181.9 866.2 182.7 C867.3 183.4 868.3 184.3 868.5 184.5 C868.7 184.7 869.8 185.6 871.0 186.5 C872.2 187.4 873.3 188.3 873.5 188.5 C873.9 189.0 878.5 192.5 881.1 194.2 C886.5 197.9 890.1 197.9 891.5 194.1 C894.2 186.5 894.5 186.5 909.7 193.7 C919.9 198.5 921.8 200.3 922.7 205.9 C924.4 216.7 917.8 221.0 910.4 213.9 C899.6 203.7 895.8 211.9 906.3 223.0 C907.0 223.7 908.3 225.3 909.3 226.5 C910.3 227.7 911.7 229.4 912.3 230.1 C913.4 231.5 914.1 232.3 916.8 235.7 C941.1 266.0 953.1 292.0 963.7 337.2 C969.5 362.2 970.4 364.8 983.9 391.9 C1006.1 436.4 1008.9 456.6 997.8 490.2 C993.0 504.9 979.0 530.5 971.5 538.4 C971.1 538.8 970.2 539.9 969.5 540.8 C968.8 541.8 968.0 542.7 967.7 543.0 C967.4 543.3 966.4 544.4 965.5 545.5 C964.6 546.6 961.6 549.8 958.8 552.6 C954.3 557.1 952.1 559.0 947.7 562.7 C944.1 565.6 943.4 566.1 942.8 566.6 C942.5 566.9 940.8 568.2 939.2 569.5 C937.6 570.8 935.8 572.2 935.4 572.6 C932.2 575.5 916.2 586.1 906.8 591.7 C894.6 598.8 870.7 609.7 850.3 617.3 C839.9 621.2 836.8 624.5 840.2 627.9 C841.5 629.2 840.5 629.2 850.6 628.5 C856.8 628.0 858.0 629.3 861.8 640.5 C873.0 672.9 868.5 702.9 852.0 706.0 C844.0 707.5 843.8 707.7 841.2 717.3 C837.6 730.1 824.0 758.8 820.0 761.7 C819.9 761.8 819.3 762.6 818.7 763.5 C818.1 764.4 817.3 765.3 817.0 765.6 C816.7 765.9 815.9 766.9 815.2 767.8 C813.6 769.8 806.1 777.4 804.3 778.8 C803.7 779.3 802.6 780.2 801.8 780.8 C789.2 791.5 779.6 795.7 773.0 793.3Z"/>
+    <path id="head-cream" fill="#FEF7E9" fill-rule="evenodd" d="M774.2 790.5 C772.5 790.0 771.0 789.1 769.4 787.6 C767.3 785.6 766.8 784.8 762.9 778.4 C760.8 775.0 758.4 771.3 757.6 770.2 C755.3 767.4 751.7 763.0 750.7 762.0 C750.2 761.5 748.9 760.1 747.8 758.8 C740.9 750.9 732.9 743.8 724.2 738.0 C721.6 736.3 716.6 732.9 713.2 730.5 C709.7 728.1 703.7 724.1 699.8 721.7 C691.6 716.4 683.0 710.7 682.5 710.2 C682.3 709.9 681.6 709.4 681.0 709.0 C668.7 700.7 657.7 681.9 656.5 666.8 C656.2 663.7 656.7 658.9 657.9 652.8 C659.8 642.9 659.8 642.9 659.4 641.1 C658.3 636.4 655.7 635.3 638.0 631.9 C632.8 630.8 625.1 629.3 620.8 628.5 C601.2 624.7 588.0 620.3 574.8 613.2 C571.0 611.1 562.1 606.6 555.2 603.1 C538.6 594.7 526.7 587.6 520.0 582.1 C515.8 578.6 514.7 577.7 512.3 575.4 C510.8 574.1 509.0 572.2 508.1 571.3 C507.3 570.3 506.1 569.1 505.6 568.5 C498.8 561.5 491.9 544.5 491.2 532.7 C490.1 516.0 500.9 492.3 515.0 480.6 C515.8 479.9 517.2 478.7 518.2 477.8 C539.2 458.1 583.5 446.0 623.1 449.2 C628.8 449.6 635.3 450.1 637.5 450.3 C639.7 450.5 646.0 451.4 651.5 452.3 C672.8 455.9 678.5 456.5 687.3 455.7 C704.9 454.2 717.0 450.4 737.8 440.1 C762.7 427.7 766.2 427.2 769.8 435.3 C776.2 449.7 796.0 458.6 808.2 452.4 C813.4 449.8 820.0 442.9 823.7 436.1 C828.0 428.2 829.6 427.4 836.2 429.9 C858.4 438.0 866.1 439.2 881.3 436.5 C890.4 434.9 894.1 433.7 904.0 429.0 C934.9 414.4 964.3 413.9 985.4 427.5 C989.7 430.2 992.0 431.4 995.6 432.8 C1008.8 437.9 1006.3 476.5 990.7 507.5 C985.7 517.6 975.1 534.7 971.5 538.4 C971.1 538.8 970.2 539.9 969.5 540.8 C968.8 541.8 968.0 542.7 967.7 543.0 C967.4 543.3 966.4 544.4 965.5 545.5 C964.6 546.6 961.6 549.8 958.8 552.6 C954.3 557.1 952.1 559.0 947.7 562.7 C944.1 565.6 943.4 566.1 942.8 566.6 C942.5 566.9 940.8 568.2 939.2 569.5 C937.6 570.8 935.8 572.2 935.4 572.6 C932.2 575.5 916.2 586.1 906.8 591.7 C894.6 598.8 870.7 609.7 850.3 617.3 C839.9 621.2 836.8 624.5 840.2 627.9 C841.4 629.1 841.4 629.1 845.6 628.8 C854.2 628.3 855.0 628.8 856.7 635.2 C856.9 636.1 858.0 639.2 859.0 642.2 C869.9 672.5 865.4 701.6 849.7 703.1 C843.9 703.6 843.7 703.7 842.5 704.7 C841.0 706.1 840.5 707.3 838.7 714.3 C836.2 723.8 834.2 728.9 828.6 740.7 C825.2 747.7 818.1 759.9 817.0 760.7 C816.9 760.8 816.3 761.6 815.7 762.5 C815.1 763.4 814.3 764.3 814.0 764.6 C813.7 764.9 812.9 765.9 812.2 766.8 C810.6 768.8 804.1 775.4 802.3 776.8 C801.7 777.3 800.6 778.2 799.8 778.8 C788.5 788.5 779.9 792.4 774.2 790.5Z"/>
+    <path id="head-outline" fill="#222141" fill-rule="evenodd" d="M839.4 631.9 C834.7 630.2 834.0 624.4 837.9 620.5 C839.8 618.6 842.3 617.4 850.2 614.4 C870.1 606.9 893.7 596.2 904.8 589.7 C914.3 584.1 930.3 573.4 933.4 570.6 C933.8 570.2 935.6 568.8 937.2 567.5 C938.8 566.2 940.5 564.9 940.8 564.6 C941.4 564.1 942.1 563.6 945.7 560.7 C950.0 557.1 952.1 555.2 956.2 551.1 C958.8 548.6 961.6 545.6 962.5 544.5 C963.4 543.4 964.4 542.3 964.7 542.0 C965.0 541.7 965.8 540.8 966.5 539.8 C967.2 538.9 968.1 537.8 968.5 537.4 C976.0 529.5 990.0 503.9 994.8 489.2 C1005.7 456.2 1003.0 437.2 980.9 392.9 C967.4 365.8 966.5 363.2 960.7 338.2 C950.1 293.0 938.1 267.0 913.8 236.7 C911.1 233.3 910.4 232.5 909.3 231.1 C908.7 230.4 907.3 228.7 906.3 227.5 C905.3 226.2 904.1 224.8 903.6 224.4 C891.3 212.1 895.5 199.3 908.7 209.0 C919.7 217.1 921.0 215.1 919.5 191.8 C918.4 175.1 919.7 172.9 928.1 176.8 C938.1 181.4 939.4 186.6 937.1 211.7 C935.1 233.9 935.5 236.6 942.6 247.3 C954.1 264.5 965.8 290.5 971.5 311.5 C974.0 320.7 977.5 334.8 979.5 343.5 C983.3 360.0 987.0 369.4 997.0 387.0 C1007.4 405.3 1012.5 418.8 1015.2 435.5 C1016.1 440.9 1016.1 469.2 1015.2 475.2 C1012.0 496.8 1004.7 515.2 991.6 534.5 C988.2 539.6 986.7 541.7 985.4 543.2 C985.1 543.5 984.5 544.3 984.1 544.8 C983.0 546.2 980.7 549.0 979.8 549.8 C979.5 550.2 978.4 551.4 977.5 552.5 C975.4 555.1 959.7 570.8 957.5 572.5 C956.6 573.2 955.6 574.1 955.2 574.5 C954.8 574.9 953.8 575.7 953.0 576.3 C951.6 577.4 949.4 579.3 947.7 580.7 C947.3 581.0 946.5 581.6 945.9 582.1 C945.3 582.5 944.8 582.9 944.7 583.1 C943.1 585.3 918.0 600.9 903.8 608.4 C894.0 613.6 893.6 614.1 891.5 621.4 C889.6 628.0 882.2 630.7 875.9 627.1 C871.2 624.4 870.0 624.4 862.3 627.3 C851.8 631.1 842.5 633.0 839.4 631.9Z M536.2 628.0 C528.0 625.9 507.5 618.7 496.0 613.9 C481.7 608.0 481.6 608.0 476.1 609.7 C468.3 612.2 462.1 608.9 460.5 601.4 C459.5 596.6 458.3 595.3 449.2 588.9 C445.7 586.5 442.8 584.5 442.7 584.3 C442.6 584.2 441.6 583.5 440.5 582.7 C438.4 581.1 437.8 580.6 435.2 578.3 C434.2 577.5 432.5 576.0 431.3 575.0 C430.2 574.0 428.6 572.6 427.9 572.0 C425.8 570.2 417.3 561.7 416.3 560.4 C415.7 559.8 414.7 558.6 414.0 557.7 C393.1 533.0 379.0 494.0 379.0 460.5 C379.0 459.1 378.8 455.0 378.5 451.4 C378.0 445.4 378.0 444.2 378.5 437.3 C378.7 433.2 379.1 428.0 379.2 425.7 C380.1 404.4 389.4 363.0 398.6 339.3 C400.3 334.8 402.9 328.1 404.3 324.3 C407.7 315.3 409.1 312.2 412.8 304.7 C417.5 295.3 417.5 294.7 414.2 284.4 C408.0 265.4 408.0 262.4 413.6 256.7 C420.9 249.3 422.9 251.0 427.3 268.7 C430.4 280.9 431.3 283.9 435.1 294.0 C441.4 310.8 440.8 315.9 432.3 317.9 C426.0 319.5 425.0 320.9 418.0 338.4 C409.1 360.7 402.1 385.1 399.4 403.4 C395.7 427.4 394.8 459.8 397.3 476.2 C400.7 498.6 407.7 517.8 418.1 533.2 C421.4 538.0 422.5 539.5 424.8 542.5 C425.3 543.0 426.4 544.5 427.4 545.7 C448.2 571.8 483.0 592.8 539.7 613.3 C550.0 617.1 553.0 619.2 553.0 623.0 C553.0 628.8 546.7 630.7 536.2 628.0Z M820.2 163.4 C817.9 162.8 814.6 161.6 808.3 158.8 C791.0 151.3 777.4 147.0 759.7 143.2 C737.1 138.4 722.8 137.4 686.7 138.0 C659.9 138.5 654.6 139.2 623.9 146.8 C601.7 152.3 601.6 152.4 597.9 158.0 C593.0 165.4 590.3 164.6 578.3 152.7 C568.5 142.9 567.0 140.2 569.8 137.1 C573.2 133.3 578.1 133.0 584.7 136.2 C590.5 139.0 592.0 139.0 600.5 136.0 C610.8 132.5 626.6 128.6 642.3 125.7 C656.1 123.1 658.8 122.7 663.7 122.3 C666.3 122.2 671.6 121.8 675.5 121.5 C683.6 120.9 711.4 120.8 716.8 121.4 C718.7 121.5 724.3 121.8 729.3 122.0 C737.1 122.2 739.5 122.4 745.2 123.4 C749.1 124.0 753.2 124.4 755.2 124.5 C758.8 124.5 757.9 124.8 765.2 121.0 C768.2 119.5 770.9 119.2 774.9 120.2 C779.6 121.3 781.3 123.0 781.8 127.5 C782.4 131.3 783.9 132.4 793.6 135.6 C812.1 141.8 823.1 146.7 827.0 150.7 C832.4 156.2 827.5 165.4 820.2 163.4Z"/>
+  </g>
+  <g id="face">
+    <path id="eyes" fill="#222141" d="M619.5 419.7 C612.2 417.9 610.5 409.3 615.7 400.5 C631.3 374.0 675.0 371.7 691.5 396.5 C697.7 405.8 696.8 415.7 689.6 417.7 C686.5 418.5 683.8 417.2 675.9 411.2 C658.9 398.4 647.8 398.8 632.7 412.8 C626.2 418.8 622.9 420.5 619.5 419.7Z M859.7 401.6 C842.5 396.1 861.3 364.7 884.8 359.8 C906.6 355.2 934.4 372.5 928.0 386.9 C925.2 393.4 919.3 393.7 910.3 387.7 C900.0 380.7 888.2 380.2 881.2 386.5 C878.5 388.8 877.1 390.4 875.4 392.7 C869.6 400.5 864.9 403.2 859.7 401.6Z"/>
+    <path id="nose" fill="#222141" d="M794.9 457.1 C773.2 452.8 759.5 433.4 770.8 423.1 C780.8 414.0 814.6 412.3 824.6 420.3 C832.1 426.4 829.2 438.4 817.7 448.9 C817.0 449.5 816.0 450.4 815.5 450.9 C810.0 456.1 802.0 458.6 794.9 457.1Z"/>
+    <path id="mouth" fill="#222141" d="M762.5 504.7 C750.7 501.6 743.1 496.9 738.9 489.9 C732.8 479.9 740.5 471.8 748.6 479.7 C761.5 492.1 774.9 492.3 789.3 480.4 C797.9 473.3 800.3 472.9 808.5 477.7 C825.6 487.5 834.2 486.7 844.3 474.1 C853.8 462.3 862.3 473.3 853.2 485.5 C841.6 500.9 827.3 504.4 809.2 496.1 C802.0 492.8 800.2 492.9 794.2 497.2 C783.6 504.7 772.5 507.3 762.5 504.7Z"/>
+  </g>
+</svg>
+<div class="rings"><i></i><i></i><i></i></div>
+<svg class="prop pencil" viewBox="0 0 60 150" aria-hidden="true"><g stroke="#222141" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 18 L48 18 L48 118 L30 142 L12 118Z" fill="#E87224"/><path d="M12 18 Q30 0 48 18Z" fill="#FEF7E9"/><path d="M12 118 L30 142 L48 118Z" fill="#FEF7E9"/><path d="M24 128 L30 142 L36 128Z" fill="#222141"/></g></svg>
+</template>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// fox
+const tpl=$('#fox-tpl').innerHTML.replace(/\sid="([^"]+)"/g,' data-p="$1"');
+function mountFox(el){el.innerHTML=tpl}
+$$('.fox').forEach(mountFox);
+function foxHTML(state){return `<div class="fox" data-state="${state}">${tpl}</div>`}
+
+// router
+function go(id){
+  $$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+  const tab=id==='card'?'projects':id;
+  $$('.nav .tab').forEach(t=>t.classList.toggle('on',t.dataset.go===tab));
+  $$('.dev [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+  $('#'+id).scrollTop=0;
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g&&!g.closest('.dev')){go(g.dataset.go)}
+  const d=e.target.closest('.dev [data-go]');if(d)go(d.dataset.go);
+});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+// focus states
+const steps=[
+ {p:'Легенько · бекенд',t:'Підняти базу й прогнати тести',w:'Бо тоді ядро можна вважати справжнім.'},
+ {p:'Whisper',t:'Вибрати формат картки дня',w:'Бо картка дня це те, заради чого все.'},
+ {p:'Маскот',t:'Дивитися v5 і вибрати, що лишити',w:'Бо лис уже майже готовий.'}
+];
+let si=0,fstate='step';
+// ---- агентська робота (статуси рухаються подіями, не кліками) ----
+const STALE_MIN=480; // 8 год без heartbeat
+const AG='Claude Code';
+const mkDoing=(t,p,started,beat,agent=AG)=>({kind:'doing',agent,t,p,started,beat});
+const mkBlocked=()=>({kind:'blocked',agent:AG,t:'Налаштувати домен для сервісу',p:'Легенько',since:12,reason:'Не знаю, який домен брати: власний чи локальний. Без цього не можу налаштувати доступ з телефона.',choices:['Власний домен','Локальний','Відповім пізніше']});
+const WORKSETS={
+ none:()=>[],
+ doing:()=>[mkDoing('Адаптери REST і MCP','Легенько · бекенд',25,2)],
+ many:()=>[mkDoing('Адаптери REST і MCP','Легенько · бекенд',25,2),mkDoing('Картки дня з голосового плану: перший прототип формату','Whisper',95,4,'Codex'),mkDoing('Звірка вектора лиса','Маскот',210,1)],
+ blocked:()=>[mkDoing('Адаптери REST і MCP','Легенько · бекенд',25,2),mkBlocked()],
+ stale:()=>[mkDoing('Тематичні обкладинки для колекції кіно','Колекція кіно',560,540)]
+};
+let workMode='doing',work=WORKSETS.doing();
+const ago=m=>m<1?'щойно':m<60?`${m} хв тому`:`${Math.floor(m/60)} год тому`;
+const isStale=j=>j.kind==='doing'&&j.beat>=STALE_MIN;
+function workMood(){
+  if(work.some(j=>j.kind==='blocked'))return['calm','Агент питає тебе. Відповідь трохи нижче.'];
+  const d=work.filter(j=>j.kind==='doing');
+  if(d.length&&d.every(isStale))return['sleep','Агент задрімав. Він озветься сам.'];
+  if(d.length)return['listen',d.length>1?'Агенти працюють. Я слухаю.':'Агент працює. Я слухаю.'];
+  return['calm','Доброго ранку.'];
+}
+function flash(state,text,ms=2800){
+  const f=$('#hero-fox .fox'),b=$('#hero-bubble');if(!f)return;
+  f.dataset.state=state;b.textContent=text;
+  clearTimeout(flash.t);flash.t=setTimeout(()=>{const f2=$('#hero-fox .fox');if(fstate==='step'&&f2){const[s,t]=workMood();f2.dataset.state=s;$('#hero-bubble').textContent=t}},ms);
+}
+function jobHTML(j,i){
+  if(isStale(j))return `<div class="job stale"><div class="body"><div class="top"><span class="agent">${j.agent}</span><span class="live nap"><i></i>дрімає</span></div><div class="t">${j.t}</div><div class="meta">${j.p} · почав ${ago(j.started)}</div><div class="quiet">Мовчить уже ${Math.floor(j.beat/60)} год. Це нормально, сам озветься.</div></div><button class="more" data-more="${i}" aria-label="Виправити вручну">…</button></div>`;
+  return `<div class="job"><div class="body"><div class="top"><span class="agent">${j.agent}</span><span class="live"><i></i>працює</span></div><div class="t">${j.t}</div><div class="meta">${j.p} · почав ${ago(j.started)} · озвався ${ago(j.beat)}</div></div><button class="more" data-more="${i}" aria-label="Виправити вручну">…</button></div>`;
+}
+function workHTML(){
+  const bl=work.map((j,i)=>[j,i]).filter(([j])=>j.kind==='blocked');
+  const dn=work.map((j,i)=>[j,i]).filter(([j])=>j.kind==='doing');
+  let h='';
+  bl.forEach(([j,i])=>{h+=`<div class="ask"><h3>Агент чекає на тебе</h3><div class="t">${j.t}</div><div class="meta">${j.agent} · ${j.p} · питає ${ago(j.since)}</div><div class="reason">${j.reason}</div><div class="opts">${j.choices.map((c,k)=>`<button class="opt${k===j.choices.length-1?' soft':''}" data-ans="${i}" data-c="${k}">${c}</button>`).join('')}</div></div>`});
+  h+=`<div class="work"><h3>Зараз у роботі${dn.length?' · '+dn.length:''}</h3>`;
+  h+=dn.length?dn.map(([j,i])=>jobHTML(j,i)).join(''):`<div class="none">Зараз ніхто не працює. Коли агент почне, задача з’явиться тут сама.</div>`;
+  return h+'</div>';
+}
+function openMenu(anchor,items,cap){
+  closeMenu();
+  const m=document.createElement('div');m.className='menu';m.id='menu';
+  m.innerHTML=`<div class="cap">${cap}</div>`+items.map((x,i)=>`<button data-mi="${i}">${x[0]}</button>`).join('');
+  anchor.parentElement.appendChild(m);
+  m.onclick=e=>{const b=e.target.closest('[data-mi]');if(b){const f=items[+b.dataset.mi][1];closeMenu();f()}};
+}
+function closeMenu(){const m=$('#menu');if(m)m.remove()}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('.more'))closeMenu()});
+
+function renderFocus(){
+  closeMenu();
+  const m=$('#f-main');
+  const s=steps[si];
+  const hero=(st,txt)=>`<div class="hero" id="hero-fox">${foxHTML(st)}<div class="bubble" id="hero-bubble">${txt}</div></div>`;
+  if(fstate==='empty'){
+    m.innerHTML=`<div class="empty">${foxHTML('sleep')}<h1 style="font-size:24px;margin-top:10px">Сьогодні тихо</h1><p class="human" style="margin-top:6px">Кроку нема. Можна записати ідею або просто відпочити.</p></div>`;
+    $('#chips').style.display='none';$('#f-kicker').textContent='Четвер, ранок';return;
+  }
+  $('#chips').style.display='';
+  if(fstate==='done'){
+    m.innerHTML=`<div class="empty">${foxHTML('done')}<h1 style="font-size:24px;margin-top:10px">Зроблено</h1><p class="human" style="margin-top:6px">${s.t}. Одна галочка, і досить.</p><div class="btns" style="width:100%"><button class="btn main" id="next-step">Що далі?</button><button class="btn soft" id="rest">Досить на сьогодні</button></div></div>`;
+    $('#next-step').onclick=()=>{si=(si+1)%steps.length;fstate='step';setDev();renderFocus()};
+    $('#rest').onclick=()=>{fstate='empty';setDev();renderFocus()};return;
+  }
+  if(fstate==='doing'){
+    m.innerHTML=hero('calm','Я поруч. Роби в своєму темпі.')+`<div class="card step"><div class="proj"><span class="dot"></span>${s.p}</div><h2>${s.t}</h2><div class="why">Ти позначив це вручну. Якщо працює агент, система й так побачить його сама.</div><div class="btns"><button class="btn soft" id="finish">Позначити зробленим</button><button class="btn soft" id="pause">Пауза</button></div></div>`;
+    $('#finish').onclick=()=>{fstate='done';setDev();renderFocus()};
+    $('#pause').onclick=()=>{fstate='step';setDev();renderFocus();toast('Пауза. Крок нікуди не дінеться.')};return;
+  }
+  const ret=fstate==='return';
+  const [wst,wtxt]=workMood();
+  const st=ret?'hello':wst, say=ret?'О, ти тут. Ось де ми зупинились.':wtxt;
+  m.innerHTML=hero(st,say)+workHTML()+`<div class="card step" style="margin-top:20px"><button class="more" id="stepmore" aria-label="Виправити вручну">…</button><div class="proj"><span class="dot"></span>${s.p}</div><h2>${s.t}</h2><div class="why">${s.w}</div><div class="btns"><button class="btn main" id="other">Дай інше</button><button class="btn soft" id="later">Не зараз</button></div></div>`;
+  $('#stepmore').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,[['Я роблю це сам(а)',()=>{fstate='doing';setDev();renderFocus()}],['Позначити зробленим',()=>{fstate='done';setDev();renderFocus()}]],'Виправити вручну')};
+  $('#later').onclick=()=>{toast('Добре, повернемось пізніше. Без жодних докорів.');si=(si+1)%steps.length;renderFocus()};
+  $('#other').onclick=()=>{si=(si+1)%steps.length;renderFocus()};
+  $$('[data-more]',m).forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.more;openMenu(b,[['Позначити зробленим',()=>{work.splice(i,1);renderFocus();toast('Позначено вручну.')}],['Повернути в чергу',()=>{work.splice(i,1);renderFocus();toast('Повернув у чергу.')}]],'Виправити вручну')});
+  $$('[data-ans]',m).forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.ans,j=work[i],c=j.choices[+b.dataset.c],last=+b.dataset.c===j.choices.length-1;
+    if(last){toast('Добре, агент почекає. Без поспіху.');return}
+    work[i]=mkDoing(j.t,j.p,j.since+13,0,j.agent);renderFocus();toast('Передав агенту: '+c+'.');flash('listen','Агент знову взявся за роботу.')
+  });
+}
+function setWork(k){workMode=k;work=WORKSETS[k]();$$('.dev [data-work]').forEach(b=>b.classList.toggle('on',b.dataset.work===k));renderFocus()}
+$$('.dev [data-work]').forEach(b=>b.onclick=()=>{fstate='step';setDev();go('focus');setWork(b.dataset.work)});
+$$('.dev [data-ev]').forEach(b=>b.onclick=()=>{
+  fstate='step';setDev();go('focus');const ev=b.dataset.ev;
+  if(ev==='begin'){work.unshift(mkDoing('Нова задача від агента','Легенько',0,0));renderFocus();flash('listen','Агент почав. Слухаю.')}
+  if(ev==='handoff'){renderFocus();flash('noted','Записав передачу для наступного разу.')}
+  if(ev==='finish'){const i=work.findIndex(j=>j.kind==='doing');if(i>=0)work.splice(i,1);renderFocus();flash('done','Агент закінчив. Усе записано.',3200)}
+  if(ev==='block'){if(!work.some(j=>j.kind==='blocked'))work.push(mkBlocked());renderFocus()}
+  if(ev==='beat'){work.forEach(j=>{if(j.kind==='doing')j.beat=0});renderFocus();toast('heartbeat: агент живий.')}
+});
+function setDev(){$$('.dev [data-fstate]').forEach(b=>b.classList.toggle('on',b.dataset.fstate===fstate))}
+$$('.dev [data-fstate]').forEach(b=>b.onclick=()=>{fstate=b.dataset.fstate;go('focus');setDev();renderFocus()});
+$$('#chips .chip').forEach(c=>c.onclick=()=>{$$('#chips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');toast('Підберу крок під цей стан.')});
+
+// quick record
+let recStep=0;
+function openRec(){recStep=0;$('#sheet').classList.add('on');drawRec()}
+function drawRec(){
+  const fox=$('#rec-fox'),wave=$('#wave'),heard=$('#heard'),next=$('#rec-next'),title=$('#rec-title');
+  if(recStep===0){title.textContent='Слухаю';fox.dataset.state='listen';wave.style.display='flex';heard.textContent='Сьогодні хочу попрацювати над віспером і зробити пару дрібних задач з інших проєктів…';next.textContent='Готово'}
+  else if(recStep===1){title.textContent='Ось що я почув';fox.dataset.state='calm';wave.style.display='none';heard.innerHTML='<b>План на сьогодні</b><br>Whisper: картки дня<br>Легенько: перевірити бекенд<br>Ще одна дрібна задача';next.textContent='Записати'}
+  else{title.textContent='Записано';fox.dataset.state='noted';wave.style.display='none';heard.innerHTML='Готово. Усе чекає в інбоксі як <i>пропозиції</i>, нічого не стало обов’язковим.';next.textContent='Закрити'}
+}
+$('#micbtn').onclick=openRec;
+$('#rec-cancel').onclick=()=>$('#sheet').classList.remove('on');
+$('#rec-next').onclick=()=>{if(recStep<2){recStep++;drawRec()}else $('#sheet').classList.remove('on')};
+$('[data-rec]').onclick=openRec;
+
+renderFocus();
+// deep links for review: ?work=none|doing|many|blocked|stale&fstate=empty|doing|done|return&go=projects|card|inbox&rec=0|1|2&inbox=empty
+const q=new URLSearchParams(location.search);
+if(q.get('work')&&WORKSETS[q.get('work')]){workMode=q.get('work');work=WORKSETS[workMode]();$$('.dev [data-work]').forEach(b=>b.classList.toggle('on',b.dataset.work===workMode));renderFocus()}
+if(q.get('fstate')){fstate=q.get('fstate');setDev();renderFocus()}
+if(q.get('inbox')==='empty'){$('#inbox-list').style.display='none';$('#inbox-empty').style.display='flex'}
+if(q.get('go'))go(q.get('go'));
+if(q.get('rec')!==null){openRec();recStep=+q.get('rec');drawRec()}
+</script>
+</body>
+</html>
