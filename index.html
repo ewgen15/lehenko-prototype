@@ -170,7 +170,30 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
 .msg[hidden]{display:none}
 .btn:disabled{opacity:.6}
 .status{border:1.5px dashed var(--line);border-radius:18px;padding:14px;color:var(--ink2);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+/* кнопка «Підключення» на Фокусі, банер помилки, діагностика */
+.conn-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:16px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);font-family:var(--font-h);font-weight:700;font-size:15px;color:var(--ink)}
+.conn-btn svg{width:20px;height:20px;flex:none}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:18px;background:#fff4ea;border:1px solid #f3d3bb;font-size:15px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.banner .grow{flex:1 1 160px}
+.banner .btn{min-height:44px;padding:0 16px;font-size:14px;border-color:var(--warm);color:#a3360a}
+.cx-diag{margin-top:14px}
+.cx-sec{margin-top:var(--s3)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 14px;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.steps .grow{flex:1 1 auto}
+.steps small{display:block;font-weight:500;font-size:13px;line-height:1.4;color:var(--ink2);margin-top:2px}
+.steps .mark{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800}
+.st-ok .mark{background:#e6f2e8;color:#2f6b45}
+.st-bad .mark{background:#ffe9db;color:#a3360a}
+.st-bad small{color:var(--ink)}
+.st-skip{color:var(--ink2)}
+.st-skip .mark{background:#eee8d8;color:var(--ink2)}
 </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#fcf5e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <div class="dev" id="dev">
@@ -248,12 +271,20 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
     <button class="back" data-go="focus">← Фокус</button>
     <h1 style="margin-top:8px">Підключення</h1>
     <p class="human" style="margin:6px 0 10px">Адреса сервера і токен. Збережуся тільки в цьому браузері.</p>
+    <p class="human" style="margin:0 0 4px">Токен вводиться один раз; у PWA на iPhone його треба ввести саме там: Safari і застосунок на екрані мають окреме сховище.</p>
     <form id="cx-form" novalidate autocomplete="off">
       <label class="field"><span>Адреса сервера</span><input id="cx-url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="https://homeserver.tail54ecf6.ts.net:8443"></label>
       <label class="field"><span>Токен</span><input id="cx-token" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
       <p class="msg" id="cx-err" role="status" hidden></p>
-      <div class="btns" style="margin-top:20px"><button class="btn main" id="cx-save" type="submit">Зберегти</button><button class="btn soft" id="cx-demo" type="button">Лишитися в демо</button></div>
+      <div class="btns" style="margin-top:20px"><button class="btn main" id="cx-save" type="submit">Зберегти</button><button class="btn soft" id="cx-check" type="button">Перевірити з’єднання</button><button class="btn soft" id="cx-demo" type="button">Лишитися в демо</button></div>
     </form>
+    <div class="cx-diag" id="cx-diag" role="status" hidden></div>
+    <div class="cx-sec">
+      <div class="sec">Застосунок</div>
+      <p class="human" style="margin:0 0 4px">Знімає кеш і перезавантажує сторінку. Токен збережеться.</p>
+      <div class="btns" style="margin-top:8px"><button class="btn soft" id="cx-reset" type="button">Оновити застосунок</button></div>
+      <p class="quiet" id="cx-reset-msg" role="status"></p>
+    </div>
   </section>
 
   <!-- НАВІГАЦІЯ -->
@@ -328,6 +359,8 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
  *   isDemo()               -> boolean
  *   normalize(overview)    -> нормалізований overview (не мутує вхід)
  *   subscribe(cb, intervalMs = 15000) -> unsubscribe()
+ *   diagnose(opts?)        -> Promise<{ok, steps: [{id, ok, kind, hint}]}>, зупиняється на першому збої, НІКОЛИ не кидає
+ *   resetApp(deps?)        -> Promise<{unregistered, cleared, reloaded}>, знімає SW і кеші, localStorage не чіпає
  *
  * Тестові хуки (не для продакшена): _setFetch(fn|null), _setTimeout(ms|null),
  *   _setStorage(obj|null), _setLocation(obj|null).
@@ -658,6 +691,220 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
     };
   }
 
+  // ---- diagnose ----
+
+  var DEFAULT_URL = 'https://homeserver.tail54ecf6.ts.net:8443';
+
+  var HINTS = {
+    ok: 'Усе на місці.',
+    no_config: 'Підключення ще не налаштоване. Відкрий екран «Підключення» і введи адресу сервера та ключ доступу.',
+    bad_url: 'Адреса сервера не схожа на посилання. Перевір, що вона починається з https:// і не містить сторонніх знаків, і збережи її ще раз.',
+    network: 'Немає зв’язку з сервером. Chrome може спитати дозвіл на доступ до локальної мережі (якщо на пристрої увімкнений Tailscale): натисни Дозволити; або перевір інтернет.',
+    unauthorized: 'Сервер не прийняв ключ доступу. Відкрий «Підключення», перевір, що ключ скопійовано повністю, без сторонніх пробілів, і збережи ще раз.',
+    rate_limited: 'Сервер зараз обмежує кількість запитів. Зачекай трохи і спробуй ще раз.',
+    server_error: 'Сервер на зв’язку, але відповідає з внутрішнім збоєм. Зачекай трохи і спробуй ще раз; якщо так буде й далі, перевір, що сервіс на домашньому комп’ютері запущений.'
+  };
+
+  // Конфіг для діагностики: токен обов’язковий; без url береться DEFAULT_URL.
+  // Повертає {url, token} | null. Значення токена сюди не виводяться.
+  function readDiagConfig() {
+    var obj;
+    if (mem.dirty) {
+      obj = mem.cfg;
+    } else {
+      var raw = readStored();
+      if (raw === undefined) {
+        obj = mem.cfg;
+      } else {
+        obj = null;
+        if (typeof raw === 'string' && raw !== '') {
+          try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+        }
+      }
+    }
+    if (!obj || typeof obj !== 'object' || typeof obj.token !== 'string' || obj.token.trim() === '') {
+      return null;
+    }
+    var url = typeof obj.url === 'string' && obj.url.trim() !== '' ? obj.url.trim() : DEFAULT_URL;
+    return { url: url.replace(/\/+$/, ''), token: obj.token.trim() };
+  }
+
+  function isHttpUrl(s) {
+    try {
+      var u = new URL(s);
+      return (u.protocol === 'http:' || u.protocol === 'https:') && !!u.host;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function kindForStatus(status) {
+    if (status === 401 || status === 403) return 'unauthorized';
+    if (status === 429) return 'rate_limited';
+    return 'server_error';
+  }
+
+  // Один GET з таймаутом. Повертає {net: true} (fetch відсутній, кинув виняток, таймаут)
+  // або {status, body?, bodyOk?}. Ніколи не кидає.
+  function probe(url, headers, ms, wantJson) {
+    var fetchFn = getFetch();
+    if (!fetchFn) return Promise.resolve({ net: true });
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () {
+        if (ctrl) {
+          try { ctrl.abort(); } catch (e) { /* ignore */ }
+        }
+        resolve({ net: true });
+      }, ms);
+    });
+
+    var request = (async function () {
+      var res = await fetchFn(url, {
+        method: 'GET',
+        headers: headers,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      var out = { status: res && typeof res.status === 'number' ? res.status : 0 };
+      if (wantJson && out.status >= 200 && out.status < 300) {
+        try {
+          out.body = await res.json();
+          out.bodyOk = true;
+        } catch (e) {
+          out.bodyOk = false;
+        }
+      }
+      return out;
+    })().catch(function () {
+      return { net: true };
+    });
+
+    return Promise.race([request, timeout]).then(function (r) {
+      clearTimeout(timer);
+      return r;
+    });
+  }
+
+  // Послідовні кроки: config -> address (/healthz без токена) -> token (/v1/overview з Bearer).
+  // Зупиняється на першому невдалому кроці.
+  async function diagnose(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var ms = typeof o.timeoutMs === 'number' && o.timeoutMs > 0 ? o.timeoutMs : timeoutMs;
+    var steps = [];
+
+    function add(id, kind) {
+      steps.push({ id: id, ok: kind === 'ok', kind: kind, hint: HINTS[kind] });
+    }
+    function done() {
+      return {
+        ok: steps.every(function (s) { return s.ok; }),
+        steps: steps
+      };
+    }
+
+    var cfg = readDiagConfig();
+    if (!cfg) {
+      add('config', 'no_config');
+      return done();
+    }
+    add('config', 'ok');
+
+    if (!isHttpUrl(cfg.url)) {
+      add('address', 'bad_url');
+      return done();
+    }
+
+    var r1 = await probe(cfg.url + '/healthz', { Accept: 'application/json' }, ms, false);
+    if (r1.net) {
+      add('address', 'network');
+      return done();
+    }
+    if (!(r1.status >= 200 && r1.status < 300)) {
+      add('address', kindForStatus(r1.status));
+      return done();
+    }
+    add('address', 'ok');
+
+    var r2 = await probe(cfg.url + '/v1/overview', {
+      Authorization: 'Bearer ' + cfg.token,
+      Accept: 'application/json'
+    }, ms, true);
+    if (r2.net) {
+      add('token', 'network');
+      return done();
+    }
+    if (!(r2.status >= 200 && r2.status < 300)) {
+      add('token', kindForStatus(r2.status));
+      return done();
+    }
+    if (!r2.bodyOk) {
+      add('token', 'server_error');
+      return done();
+    }
+    add('token', 'ok');
+    return done();
+  }
+
+  // ---- resetApp ----
+
+  // Залежності за замовчуванням беруться з глобалів у момент виклику; явно передане null/undefined = API немає.
+  function resolveResetDeps(deps) {
+    var d = deps && typeof deps === 'object' ? deps : {};
+    return {
+      navigator: 'navigator' in d ? d.navigator : (typeof navigator !== 'undefined' ? navigator : undefined),
+      caches: 'caches' in d ? d.caches : (typeof caches !== 'undefined' ? caches : undefined),
+      location: 'location' in d ? d.location : (typeof location !== 'undefined' ? location : undefined)
+    };
+  }
+
+  // Знімає service worker-и і кеші, потім перезавантажує сторінку. localStorage не чіпає.
+  // Повертає {unregistered, cleared, reloaded}. Ніколи не кидає.
+  async function resetApp(deps) {
+    var d = resolveResetDeps(deps);
+    var result = { unregistered: 0, cleared: 0, reloaded: false };
+
+    try {
+      var sw = d.navigator && d.navigator.serviceWorker;
+      if (sw && typeof sw.getRegistrations === 'function') {
+        var regs = await sw.getRegistrations();
+        if (Array.isArray(regs)) {
+          for (var i = 0; i < regs.length; i++) {
+            try {
+              if (regs[i] && typeof regs[i].unregister === 'function') {
+                await regs[i].unregister();
+                result.unregistered++;
+              }
+            } catch (e) { /* пропускаємо, інші все одно знімаємо */ }
+          }
+        }
+      }
+    } catch (e) { /* SW недоступні */ }
+
+    try {
+      if (d.caches && typeof d.caches.keys === 'function' && typeof d.caches.delete === 'function') {
+        var keys = await d.caches.keys();
+        if (Array.isArray(keys)) {
+          for (var k = 0; k < keys.length; k++) {
+            try {
+              if (await d.caches.delete(keys[k])) result.cleared++;
+            } catch (e) { /* пропускаємо */ }
+          }
+        }
+      }
+    } catch (e) { /* кеші недоступні */ }
+
+    try {
+      if (d.location && typeof d.location.reload === 'function') {
+        d.location.reload();
+        result.reloaded = true;
+      }
+    } catch (e) { /* перезавантаження недоступне */ }
+
+    return result;
+  }
+
   var api = {
     getConfig: getConfig,
     saveConfig: saveConfig,
@@ -666,6 +913,8 @@ h1{font-family:var(--font-h);font-weight:800;font-size:26px;letter-spacing:-.02e
     isDemo: isDemo,
     normalize: normalize,
     subscribe: subscribe,
+    diagnose: diagnose,
+    resetApp: resetApp,
 
     _setFetch: function (fn) {
       fetchOverride = typeof fn === 'function' ? fn : null;
@@ -704,6 +953,7 @@ function go(id){
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g&&!g.closest('.dev')){go(g.dataset.go)}
   const d=e.target.closest('.dev [data-go]');if(d)go(d.dataset.go);
+  if(e.target.closest('[data-diag]')){go('connect');cxCheck()}
 });
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
 
@@ -854,17 +1104,18 @@ function liveJobHTML(j){
 // painted: не перемальовувати, якщо HTML не змінився (скрол і анімації лиса лишаються)
 function setHTML(el,key,html){if(LIVE.painted[key]!==html){LIVE.painted[key]=html;el.innerHTML=html}}
 function heroHTML(st,txt){return `<div class="hero" id="hero-fox">${foxHTML(st)}<div class="bubble" id="hero-bubble">${esc(txt)}</div></div>`}
+// банер помилки: тексти за типом (fetchOverview віддає server, а не server_error); дані під ним не чіпаються
+const BANNER_TXT={network:'Бекенд недоступний. Перевір з’єднання',unauthorized:'Токен не підійшов. Відкрий Підключення',rate_limited:'Сервер просить зачекати',server:'Сервер зараз не відповідає',server_error:'Сервер зараз не відповідає'};
+const CONN_BTN=`<button class="conn-btn" data-go="connect" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Підключення</span></button>`;
 function statusHTML(){
-  const e=LIVE.err,has=!!LIVE.data;
-  if(e==='unauthorized'||e==='no_config'){
-    const t=e==='no_config'?'Підключення ще не налаштоване.':'Доступ не підтверджено. Можна ввести токен ще раз.';
-    return `<div class="status" role="status">${t}<button class="btn soft" data-go="connect" style="margin-top:10px;width:100%">Підключення</button></div>`;
+  const e=LIVE.err;
+  if(e==='no_config'){
+    return `<div class="status" role="status">Підключення ще не налаштоване.<button class="btn soft" data-go="connect" style="margin-top:10px;width:100%">Підключення</button></div>`;
   }
   if(e){
-    const t='Сервер зараз недоступний, покажу, як з’явиться зв’язок.';
-    return has?`<div class="quiet" role="status">${t}</div>`:`<div class="status" role="status">${t}</div>`;
+    return `<div class="banner" role="status"><span class="grow">${BANNER_TXT[e]||BANNER_TXT.network}</span><button class="btn soft" type="button" data-diag>Перевірити</button></div>`;
   }
-  return has?'':'<div class="quiet">Дивлюся, що там у роботі…</div>';
+  return LIVE.data?'':'<div class="quiet">Дивлюся, що там у роботі…</div>';
 }
 function liveStepHTML(){
   if(!LIVE.data)return'';
@@ -877,7 +1128,7 @@ function renderLive(){
   const [st,txt]=workMood();
   const say=work.some(j=>j.kind==='blocked')?'Агент питає тебе. Причина трохи нижче.':txt;
   const body=LIVE.data?workHTML():'';
-  setHTML($('#f-main'),'focus',heroHTML(st,say)+statusHTML()+body+liveStepHTML()+'<button class="back" id="live-link" data-go="connect" style="margin-top:16px">Підключення</button>');
+  setHTML($('#f-main'),'focus',heroHTML(st,say)+statusHTML()+body+liveStepHTML()+CONN_BTN);
 }
 function deckHTML(p){
   const sub=p.next_step?'Далі: '+esc(p.next_step):(p.blocker?esc(p.blocker):'Крок ще не визначено');
@@ -954,9 +1205,43 @@ async function cxSubmit(e){
   startLive(r);
   go('focus');
 }
+// діагностика: Lehenko.diagnose() зупиняється на першому збої; кроки, яких не було, показуються сірими
+const CX_STEP_LABEL={config:'Конфіг',address:'Адреса сервера',token:'Токен'};
+function cxStepsHTML(steps){
+  return `<ul class="steps">${Object.keys(CX_STEP_LABEL).map(id=>{
+    const s=(steps||[]).find(x=>x.id===id),lab=CX_STEP_LABEL[id];
+    if(!s)return `<li class="st-skip"><span class="mark">–</span><span class="grow">${lab}<small>не перевірялось</small></span></li>`;
+    if(s.ok)return `<li class="st-ok"><span class="mark">✓</span><span class="grow">${lab}</span></li>`;
+    return `<li class="st-bad"><span class="mark">!</span><span class="grow">${lab}<small>${esc(s.hint)}</small></span></li>`;
+  }).join('')}</ul>`;
+}
+let cxChecking=false;
+async function cxCheck(){
+  if(cxChecking)return;
+  const url=$('#cx-url').value.trim(),tok=$('#cx-token').value.trim();
+  // введений токен зберігаємо перед перевіркою; без токена перевіряємо збережений конфіг
+  if(tok&&!Lehenko.saveConfig(url,tok)){cxMsg('Адреса має починатися з https://. Перевір і спробуй ще раз.');return}
+  cxMsg('');cxChecking=true;
+  const box=$('#cx-diag'),btn=$('#cx-check');
+  box.hidden=false;box.innerHTML='<p class="human">Перевіряю…</p>';
+  btn.disabled=true;btn.textContent='Перевіряю…';
+  let r=null;
+  try{r=await Lehenko.diagnose()}catch(e){r=null}
+  cxChecking=false;
+  box.innerHTML=cxStepsHTML(r&&r.steps);
+  btn.disabled=false;btn.textContent='Перевірити з’єднання';
+}
+async function cxReset(){
+  const m=$('#cx-reset-msg');m.textContent='Оновлюю…';
+  let r=null;
+  try{r=await Lehenko.resetApp()}catch(e){r=null}
+  if(!r||!r.reloaded)m.textContent='Не вдалося перезавантажити. Онови сторінку вручну.';
+}
 $('#cx-form').addEventListener('submit',cxSubmit);
+$('#cx-check').onclick=()=>cxCheck();
+$('#cx-reset').onclick=()=>cxReset();
 $('#cx-demo').onclick=()=>{stopLive();setMode(true);go('focus')};
-{const c=Lehenko.getConfig();$('#cx-url').value=c?c.url:DEF_URL}
+{const c=Lehenko.getConfig();$('#cx-url').value=c?c.url:DEF_URL;$('#cx-token').placeholder=c?'Збережено. Введи новий, щоб змінити':''}
 // ---- запуск: демо або реальні дані ----
 if(Lehenko.isDemo())setMode(true);else{setMode(false);startLive()}
 // deep links for review: ?work=none|doing|many|blocked|stale&fstate=empty|doing|done|return&go=projects|card|inbox&rec=0|1|2&inbox=empty
@@ -966,6 +1251,17 @@ if(LIVE.demo&&q.get('fstate')){fstate=q.get('fstate');setDev();renderFocus()}
 if(LIVE.demo&&q.get('inbox')==='empty'){$('#inbox-list').style.display='none';$('#inbox-empty').style.display='flex'}
 if(q.get('go'))go(q.get('go'));
 if(q.get('rec')!==null){openRec();recStep=+q.get('rec');drawRec()}
+</script>
+<script>// Реєстрація service worker. Лише на https: (localhost, 127.0.0.1 і file: пропускаємо). Помилки не показуються.
+(function () {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:') return;
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  } catch (e) {
+    // тиха відмова: прототип працює і без service worker
+  }
+})();
 </script>
 </body>
 </html>
