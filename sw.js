@@ -1,5 +1,5 @@
 // Service worker прототипу Легенько. Кешує лише статику того ж origin.
-const CACHE_VERSION = 'lehenko-v1';
+const CACHE_VERSION = 'lehenko-v2';
 const CACHE_PREFIX = 'lehenko-';
 
 self.addEventListener('install', (event) => {
